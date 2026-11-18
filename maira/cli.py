@@ -21,7 +21,6 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'advisor'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'runner'))
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), 'reporter'))
 sys.path.insert(0, os.path.dirname(__file__))
-
 from project_scanner   import scan_project,       print_scan
 from result_parser     import parse_all,           print_parsed
 from schema_detector   import detect_schema,       print_schema
@@ -44,7 +43,6 @@ def print_about():
   It reads folder structure, result files, and model checkpoints —
   then identifies experiment gaps, architects datasets, and generates
   experiment scripts for human review before anything runs.
-
   WHAT MAIRA DOES:
     1. Scans your project — finds result files, models, experiment variants
     2. Detects project type — RL, CV, NLP, tabular (auto-detected)
@@ -83,7 +81,6 @@ def print_status():
     print("\n" + "="*60)
     print("  MAIRA — Current Status")
     print("="*60)
-
     if not config:
         print("\n  Provider:  not configured")
         print("  Run MAIRA with --scan to start the setup wizard.\n")
@@ -141,7 +138,7 @@ def main(scan, about, status, reset):
 
     # Reset config if requested
     if reset:
-        config_path = os.path.join(os.path.dirname(__file__), ".config.json")
+        config_path = os.path.join(os.path.dirname(__file__),".config.json")
         if os.path.exists(config_path):
             os.remove(config_path)
             print("  Config reset.\n")

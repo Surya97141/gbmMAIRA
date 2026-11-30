@@ -48,7 +48,7 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
         return None
 
     try:
-        data      = np.load(npz_path)
+        data      = np.load(npz_path, allow_pickle=False)
         timesteps = data["timesteps"]
         results   = data["results"]   # shape: [n_checkpoints, n_eval_episodes]
     except Exception as e:
@@ -320,7 +320,8 @@ def print_curve_diagnosis(diagnosis: Optional[CurveDiagnosis]) -> None:
         npz  = Path(diagnosis.__class__.__module__)  # placeholder
         data = np.load(
             str(Path(__file__).parent.parent /
-                "ppo_logs" / "evaluations.npz")
+                "ppo_logs" / "evaluations.npz"),
+            allow_pickle=False,
         )
         mean_rewards = data["results"].mean(axis=1)
         print()

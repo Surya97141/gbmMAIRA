@@ -58,7 +58,8 @@ def parse_json(path: Path) -> ParsedResult:
 
 def parse_npz(path: Path) -> ParsedResult:
     try:
-        data = np.load(path, allow_pickle=True)
+        # Never enable pickle: object arrays in untrusted NPZ files can execute code.
+        data = np.load(path, allow_pickle=False)
         summary = {
             "arrays": list(data.files),
             "shapes": {k: list(data[k].shape) for k in data.files},

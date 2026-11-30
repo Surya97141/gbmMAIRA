@@ -159,7 +159,7 @@ def _check_sufficient_training_steps(project_root: str) -> bool:
         npz_path = Path(project_root) / "ppo_logs" / "evaluations.npz"
         if not npz_path.exists():
             return False
-        data      = np.load(npz_path)
+        data      = np.load(npz_path, allow_pickle=False)
         timesteps = data["timesteps"]
         return len(timesteps) >= 10 and int(timesteps[-1]) >= 100000
     except:

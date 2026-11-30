@@ -1,0 +1,2 @@
+# Installed into the image only with --build-arg MAIRA_AI_SDK=anthropic
+anthropic==2.14.0

@@ -1,0 +1,225 @@
+"use strict";
+// All report data is inserted with textContent — never innerHTML — so
+// repository-derived strings cannot inject markup or script.
+
+const $ = (id) => document.getElementById(id);
+
+function el(tag, opts = {}, children = []) {
+  const n = document.createElement(tag);
+  if (opts.cls) n.className = opts.cls;
+  if (opts.text !== undefined && opts.text !== null) n.textContent = String(opts.text);
+  for (const c of children) if (c) n.appendChild(c);
+  return n;
+}
+
+function evidenceList(items) {
+  const ul = el("ul", { cls: "ev" });
+  for (const e of items || []) {
+    const li = el("li");
+    li.appendChild(el("span", { cls: "path", text: e.path }));
+    if (e.detail) li.appendChild(document.createTextNode(" — " + e.detail));
+    ul.appendChild(li);
+  }
+  return ul;
+}
+
+let aiConfig = null;
+
+async function loadConfig() {
+  try {
+    const r = await fetch("/api/config");
+    aiConfig = await r.json();
+  } catch { aiConfig = { ai_available: false }; }
+  if (aiConfig.scanning_available === false) {
+    $("submit").disabled = true;
+    showStatus(aiConfig.scanning_unavailable_reason || "Hosted scanning is disabled.", true);
+  }
+  const notice = $("ai-notice");
+  if (aiConfig.ai_available) {
+    // The list comes from the server and mirrors exactly what is sent.
+    notice.replaceChildren(
+      el("span", { text: `If you tick the box below, the following data extracted from the ` +
+        `repository is sent to ${aiConfig.ai_provider} (model ${aiConfig.ai_model}) to generate ` +
+        `clearly labelled, unverified hypotheses:` }),
+      el("ul", {}, (aiConfig.ai_data_sent || []).map((t) => el("li", { text: t }))),
+      el("span", { text: `Not sent: ${aiConfig.ai_data_not_sent}. Nothing is sent if the box is ` +
+        `unticked or the project type is uncertain.` }));
+    $("consent-text").textContent =
+      `I agree that the data listed above may be sent to ${aiConfig.ai_provider} for AI hypotheses.`;
+    $("consent-row").hidden = false;
+  } else {
+    notice.textContent =
+      "AI hypotheses are unavailable on this server; no repository data is sent to an AI provider. " +
+      "You will receive the deterministic, evidence-based report only.";
+  }
+}
+
+function showStatus(text, isError = false) {
+  const s = $("status");
+  s.hidden = false;
+  s.replaceChildren(el("p", { cls: isError ? "error" : "muted", text }));
+}
+
+let currentJob = null;
+
+async function poll(id) {
+  currentJob = id;
+  $("cancel").hidden = false;
+  try { await pollLoop(id); } finally { currentJob = null; $("cancel").hidden = true; }
+}
+
+async function pollLoop(id) {
+  for (let i = 0; i < 400; i++) {
+    const r = await fetch(`/api/jobs/${encodeURIComponent(id)}`);
+    const job = await r.json();
+    if (!r.ok) { showStatus(job.error?.message || "Job not found.", true); return; }
+    if (job.status === "done") { $("status").hidden = true; renderReport(job.report); return; }
+    if (job.status === "failed") { showStatus(`Analysis failed: ${job.error?.message}`, true); return; }
+    if (job.status === "cancelled") { showStatus("Analysis cancelled.", true); return; }
+    showStatus(`Status: ${job.status} — ${job.stage}…`);
+    await new Promise((res) => setTimeout(res, 2000));
+  }
+  showStatus("Timed out waiting for the analysis.", true);
+}
+
+function renderReport(rep) {
+  const root = $("report");
+  root.hidden = false;
+  root.replaceChildren();
+  const repo = rep.repository;
+  root.appendChild(el("h2", { text: `Report: ${repo.owner}/${repo.name}` }));
+  root.appendChild(el("p", { cls: "muted",
+    text: `Commit ${repo.commit_sha} (${repo.ref_resolved}) · ${rep.inventory.file_count} files · analyzed ${repo.analyzed_at}` }));
+  root.appendChild(el("p", { cls: "muted", text: rep.scope_notice }));
+  if (rep.truncated) root.appendChild(el("p", { cls: "error", text: "Report truncated to fit the output size limit." }));
+
+  // Project type
+  const pt = rep.project_type;
+  const ptCard = el("div", { cls: "card" });
+  ptCard.appendChild(el("h2", { text: "Observed: project type" }));
+  ptCard.appendChild(el("p", {}, [
+    el("strong", { text: pt.label + (pt.task ? ` · ${pt.task}` : "") }),
+    document.createTextNode(`  confidence ${pt.confidence} (${pt.confidence_score})`),
+  ]));
+  if (pt.domains.length) ptCard.appendChild(el("p", { text: "Domain signals: " + pt.domains.join(", ") }));
+  ptCard.appendChild(el("p", { cls: "muted", text: pt.explanation }));
+  if (pt.limited_mode) ptCard.appendChild(el("p", { cls: "error",
+    text: "Limited artifact summary: paradigm-specific advice is withheld because the type is uncertain." }));
+  ptCard.appendChild(evidenceList(pt.signals.map((s) => ({ path: s.path, detail: `${s.detail} → ${s.supports}` }))));
+  root.appendChild(ptCard);
+
+  // Observed results
+  const res = el("div", { cls: "card" });
+  res.appendChild(el("h2", { text: "Observed: experiments and metrics" }));
+  if (!rep.observed.result_files.length) res.appendChild(el("p", { text: "Not found: no result files with parseable metrics." }));
+  for (const rf of rep.observed.result_files) {
+    res.appendChild(el("h3", {}, [el("span", { cls: "path", text: rf.path }),
+      document.createTextNode(` (${rf.format}${rf.rows != null ? `, ${rf.rows} rows` : ""})`)]));
+    if (rf.error) { res.appendChild(el("p", { cls: "error", text: rf.error })); continue; }
+    if (rf.metric_fields.length) res.appendChild(el("p", { text: "Metric fields: " + rf.metric_fields.join(", ") }));
+    if (rf.observations.length) {
+      const t = el("table");
+      t.appendChild(el("tr", {}, ["Field", "Kind", "Value", "Context"].map((h) => el("th", { text: h }))));
+      for (const o of rf.observations) {
+        t.appendChild(el("tr", {}, [el("td", { cls: "path", text: o.field }), el("td", { text: o.kind }),
+          el("td", { text: o.value }), el("td", { text: o.context || "" })]));
+      }
+      res.appendChild(t);
+    }
+    for (const n of rf.notes) res.appendChild(el("p", { cls: "muted", text: n }));
+  }
+  if (rep.observed.facts.length) {
+    res.appendChild(el("h3", { text: "Recorded facts" }));
+    res.appendChild(evidenceList(rep.observed.facts.map((f) => ({ path: f.path, detail: `${f.field} = ${f.value}` }))));
+  }
+  const arts = rep.inventory.model_artifacts_metadata_only;
+  if (arts.length) {
+    res.appendChild(el("h3", { text: "Model artifacts (metadata only — never loaded)" }));
+    res.appendChild(evidenceList(arts.map((a) => ({ path: a.path, detail: `${a.bytes} bytes` }))));
+  }
+  root.appendChild(res);
+
+  // Reproducibility
+  const rc = el("div", { cls: "card" });
+  rc.appendChild(el("h2", { text: "Observed: reproducibility checks" }));
+  for (const c of rep.reproducibility) {
+    rc.appendChild(el("h3", {}, [el("span", { cls: `badge ${c.status}`, text: c.status.replace("_", " ") }),
+      document.createTextNode(" " + c.title)]));
+    if (c.evidence.length) rc.appendChild(evidenceList(c.evidence));
+    else rc.appendChild(el("p", { cls: "muted", text: `Not found. Searched: ${c.searched}` }));
+  }
+  root.appendChild(rc);
+
+  // Gaps + next steps
+  const gc = el("div", { cls: "card" });
+  gc.appendChild(el("h2", { text: "Evidence-based gaps" }));
+  if (!rep.gaps.length) gc.appendChild(el("p", { text: "No gaps identified from the available evidence." }));
+  for (const g of rep.gaps) { gc.appendChild(el("p", { text: g.statement })); gc.appendChild(evidenceList(g.evidence)); }
+  gc.appendChild(el("h2", { text: "Suggested next steps (rule-based)" }));
+  const ol = el("ol");
+  for (const s of rep.next_steps) ol.appendChild(el("li", { text: s.text }));
+  gc.appendChild(ol);
+  root.appendChild(gc);
+
+  // Skipped
+  const sk = rep.skipped;
+  const skc = el("div", { cls: "card" });
+  skc.appendChild(el("h2", { text: "Not analyzed" }));
+  const items = [
+    ["Symlinks (not followed)", sk.symlinks_not_followed],
+    ["Git LFS pointers (not fetched)", sk.git_lfs_pointers_not_fetched],
+    ["Submodules (not followed)", sk.submodules_not_followed],
+    ["Large files (metadata only)", sk.metadata_only_large_files],
+  ];
+  let any = false;
+  for (const [label, list] of items) if (list.length) {
+    any = true; skc.appendChild(el("h3", { text: label }));
+    skc.appendChild(evidenceList(list.map((p) => ({ path: p }))));
+  }
+  if (!any) skc.appendChild(el("p", { cls: "muted", text: "Nothing was skipped." }));
+  root.appendChild(skc);
+
+  // AI
+  const ai = rep.ai;
+  const aic = el("div", { cls: "card ai" });
+  aic.appendChild(el("h2", { text: "AI hypotheses (unverified)" }));
+  aic.appendChild(el("p", { cls: "muted", text: ai.notice }));
+  if (ai.message) aic.appendChild(el("p", { text: ai.message }));
+  for (const h of ai.hypotheses) {
+    aic.appendChild(el("p", { text: h.text }));
+    aic.appendChild(evidenceList(h.cited_paths.map((p) => ({ path: p, detail: h.cited_fields.join(", ") }))));
+  }
+  if (ai.status === "ok" && !ai.hypotheses.length) aic.appendChild(el("p", { text: "No grounded hypotheses were produced." }));
+  root.appendChild(aic);
+}
+
+$("job-form").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const btn = $("submit");
+  btn.disabled = true;
+  $("report").hidden = true;
+  try {
+    const body = { url: $("url").value.trim(), ref: $("ref").value.trim() || null,
+                   ai_consent: Boolean(aiConfig?.ai_available && $("consent").checked) };
+    const r = await fetch("/api/jobs", { method: "POST", headers: { "Content-Type": "application/json" },
+                                         body: JSON.stringify(body) });
+    const data = await r.json();
+    if (!r.ok) {
+      const msg = data.error?.message || (Array.isArray(data.detail) ? "Invalid input." : "Request failed.");
+      showStatus(msg, true);
+      return;
+    }
+    await poll(data.id);
+  } catch {
+    showStatus("Network error.", true);
+  } finally {
+    btn.disabled = false;
+  }
+});
+
+$("cancel").addEventListener("click", async () => {
+  if (!currentJob) return;
+  try { await fetch(`/api/jobs/${encodeURIComponent(currentJob)}`, { method: "DELETE" }); } catch {}
+});
+
+loadConfig();

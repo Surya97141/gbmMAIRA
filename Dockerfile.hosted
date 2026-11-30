@@ -1,0 +1,37 @@
+# MAIRA hosted analyzer.
+#
+# Build (deterministic analysis only; AI reported unavailable):
+#   docker build -f Dockerfile.hosted -t maira-hosted .
+# Build with an AI provider SDK (must match MAIRA_AI_PROVIDER at runtime):
+#   docker build -f Dockerfile.hosted --build-arg MAIRA_AI_SDK=anthropic -t maira-hosted .
+#
+# Run (example; see docs/HOSTED.md for the full isolation checklist). Container
+# memory must cover the web process (~150 MiB) plus MAIRA_MAX_CONCURRENT_JOBS x
+# MAIRA_WORKER_MEMORY_MB of address space; RSS is normally far lower.
+#   docker run --read-only --tmpfs /tmp:size=256m --cap-drop ALL \
+#     --security-opt no-new-privileges --pids-limit 128 --memory 2560m --cpus 2 \
+#     -p 8000:8000 --env-file maira.env maira-hosted
+FROM python:3.12-slim
+
+ARG MAIRA_AI_SDK=""
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 MAIRA_WORK_DIR=/tmp
+WORKDIR /app
+COPY requirements-hosted.txt requirements-ai-anthropic.txt requirements-ai-groq.txt ./
+RUN pip install --no-cache-dir -r requirements-hosted.txt \
+ && case "$MAIRA_AI_SDK" in \
+      "") echo "No AI SDK installed: AI hypotheses will be reported unavailable." ;; \
+      anthropic|groq) pip install --no-cache-dir -r "requirements-ai-$MAIRA_AI_SDK.txt" ;; \
+      *) echo "MAIRA_AI_SDK must be empty, 'anthropic' or 'groq'" >&2; exit 1 ;; \
+    esac
+# Only the hosted package is copied; the CLI (which writes files and generates
+# scripts) is not part of the service image.
+COPY maira_hosted/ ./maira_hosted/
+
+RUN useradd --system --uid 10001 --no-create-home maira
+USER 10001
+EXPOSE 8000
+# --no-proxy-headers: uvicorn must not rewrite the client address. The app
+# honours X-Forwarded-For only from MAIRA_TRUSTED_PROXIES (docs/HOSTED.md).
+CMD ["uvicorn", "maira_hosted.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", \
+     "--no-proxy-headers", "--no-server-header", "--limit-concurrency", "64", \
+     "--timeout-keep-alive", "5", "--h11-max-incomplete-event-size", "16384"]

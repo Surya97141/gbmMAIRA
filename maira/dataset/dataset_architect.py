@@ -127,7 +127,7 @@ def architect_dataset(result_files: List[str], root: str) -> List[DatasetDecisio
 
         elif ext == '.npz':
             try:
-                arrays = np.load(full, allow_pickle=True)
+                arrays = np.load(full, allow_pickle=False)
                 dec = _split_timeseries(
                     {k: arrays[k] for k in arrays.files}, rel_path
                 )

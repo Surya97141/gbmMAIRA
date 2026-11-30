@@ -127,7 +127,7 @@ def _get_baseline_reward(project_root: str) -> Optional[float]:
         npz_path = Path(project_root) / "ppo_logs" / "evaluations.npz"
         if not npz_path.exists():
             return None
-        data    = np.load(npz_path)
+        data    = np.load(npz_path, allow_pickle=False)
         results = data["results"]
         return float(results[-1].mean())
     except:

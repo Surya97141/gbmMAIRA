@@ -84,7 +84,7 @@ def _check_eval_episodes(root: Path) -> ReproCheck:
         import numpy as np
         npz = root / "ppo_logs" / "evaluations.npz"
         if npz.exists():
-            data     = np.load(npz)
+            data     = np.load(npz, allow_pickle=False)
             n_eps    = data["results"].shape[1]
             found_n  = n_eps
             sufficient = n_eps >= 10

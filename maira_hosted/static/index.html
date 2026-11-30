@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAIRA — ML repository research analysis</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>MAIRA</h1>
+    <p class="sub">Evidence-grounded research analysis of public GitHub ML repositories.</p>
+  </header>
+
+  <form id="job-form" autocomplete="off">
+    <label for="url">Public GitHub repository URL</label>
+    <input id="url" name="url" type="url" required maxlength="200"
+           placeholder="https://github.com/owner/repo">
+    <label for="ref">Branch, tag, or commit (optional)</label>
+    <input id="ref" name="ref" type="text" maxlength="100" placeholder="default branch">
+
+    <section class="notice" aria-labelledby="notice-h">
+      <h2 id="notice-h">Before you submit</h2>
+      <ul>
+        <li>MAIRA downloads a snapshot of the repository and analyzes it <strong>statically</strong>.
+          It never runs repository code, installs its dependencies, runs notebooks, or loads model files.</li>
+        <li id="ai-notice">Checking AI availability…</li>
+        <li>Only public github.com repositories are accepted. Do not submit repositories containing secrets.</li>
+      </ul>
+      <label class="check" id="consent-row" hidden>
+        <input id="consent" type="checkbox">
+        <span id="consent-text"></span>
+      </label>
+    </section>
+
+    <button id="submit" type="submit">Analyze repository</button>
+    <button id="cancel" type="button" class="secondary" hidden>Cancel analysis</button>
+  </form>
+
+  <section id="status" hidden aria-live="polite"></section>
+  <section id="report" hidden></section>
+</main>
+<script src="/static/app.js"></script>
+</body>
+</html>

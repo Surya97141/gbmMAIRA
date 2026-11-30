@@ -81,7 +81,7 @@ def _read_reward_from_path(variant_path: str,
     # Check for evaluations.npz inside variant folder
     for npz in path.rglob("*.npz"):
         try:
-            data = np.load(npz)
+            data = np.load(npz, allow_pickle=False)
             if "results" in data:
                 return float(data["results"][-1].mean())
         except:
@@ -106,7 +106,7 @@ def _get_baseline_reward(project_root: str) -> Optional[float]:
     try:
         npz = Path(project_root) / "ppo_logs" / "evaluations.npz"
         if npz.exists():
-            data = np.load(npz)
+            data = np.load(npz, allow_pickle=False)
             return float(data["results"][-1].mean())
     except:
         pass

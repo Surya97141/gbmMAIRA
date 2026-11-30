@@ -104,7 +104,7 @@ def _read_reward_from_csv(filepath: str) -> Optional[float]:
 def _read_reward_from_npz(filepath: str) -> Optional[float]:
     """Read mean reward from an NPZ result file."""
     try:
-        data = np.load(filepath)
+        data = np.load(filepath, allow_pickle=False)
         if "results" in data:
             return float(data["results"][-1].mean())
         if "rewards" in data:
@@ -119,7 +119,7 @@ def _get_baseline_reward(project_root: str) -> Optional[float]:
     try:
         npz = Path(project_root) / "ppo_logs" / "evaluations.npz"
         if npz.exists():
-            data = np.load(npz)
+            data = np.load(npz, allow_pickle=False)
             return float(data["results"][-1].mean())
     except:
         pass

@@ -1,0 +1,26 @@
+:root { --fg:#1d1d1f; --muted:#5f6368; --line:#d9dce1; --bg:#fbfbfc; --card:#fff;
+  --ok:#1e7e34; --warn:#9a6700; --bad:#b42318; --ai:#5b3fd1; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --fg:#e8e8ea; --muted:#a0a4ab; --line:#33363c;
+  --bg:#141518; --card:#1c1d21; --ok:#5cc178; --warn:#e3b341; --bad:#ff7b72; --ai:#a594ff; } }
+* { box-sizing: border-box; }
+body { margin:0; font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--fg); background:var(--bg); }
+main { max-width: 920px; margin: 0 auto; padding: 32px 20px 80px; }
+h1 { margin:0; font-size:28px; } .sub { color:var(--muted); margin-top:4px; }
+h2 { font-size:18px; margin:28px 0 8px; } h3 { font-size:15px; margin:16px 0 6px; }
+form, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-top:20px; }
+label { display:block; font-weight:600; margin:10px 0 4px; }
+input[type=url], input[type=text] { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px;
+  background:var(--bg); color:var(--fg); font:inherit; }
+.notice { border-left:3px solid var(--warn); padding:4px 12px; margin:16px 0; }
+.notice h2 { margin-top:4px; font-size:15px; } .notice ul { padding-left:18px; margin:6px 0; }
+label.check { display:flex; gap:8px; font-weight:400; align-items:flex-start; }
+button { margin-top:8px; padding:9px 16px; border:0; border-radius:6px; background:var(--fg); color:var(--bg); font:inherit; cursor:pointer; }
+button.secondary { background:transparent; color:var(--fg); border:1px solid var(--line); margin-left:8px; }
+button:disabled { opacity:.5; cursor:default; }
+code, .path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size:13px; }
+.muted { color:var(--muted); } .error { color:var(--bad); }
+.badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:12px; font-weight:600; border:1px solid currentColor; }
+.found { color:var(--ok); } .partial { color:var(--warn); } .not_found { color:var(--bad); }
+table { width:100%; border-collapse:collapse; font-size:13px; } td, th { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
+.ai { border-left:3px solid var(--ai); } .ai h2 { color:var(--ai); }
+ul.ev { margin:4px 0; padding-left:18px; }

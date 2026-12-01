@@ -14,6 +14,7 @@ input[type=url], input[type=text] { width:100%; padding:9px 10px; border:1px sol
 .notice { border-left:3px solid var(--warn); padding:4px 12px; margin:16px 0; }
 .notice h2 { margin-top:4px; font-size:15px; } .notice ul { padding-left:18px; margin:6px 0; }
 label.check { display:flex; gap:8px; font-weight:400; align-items:flex-start; }
+[hidden] { display:none !important; }
 button { margin-top:8px; padding:9px 16px; border:0; border-radius:6px; background:var(--fg); color:var(--bg); font:inherit; cursor:pointer; }
 button.secondary { background:transparent; color:var(--fg); border:1px solid var(--line); margin-left:8px; }
 button:disabled { opacity:.5; cursor:default; }
@@ -24,3 +25,10 @@ code, .path { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-
 table { width:100%; border-collapse:collapse; font-size:13px; } td, th { text-align:left; padding:4px 6px; border-bottom:1px solid var(--line); vertical-align:top; }
 .ai { border-left:3px solid var(--ai); } .ai h2 { color:var(--ai); }
 ul.ev { margin:4px 0; padding-left:18px; }
+.intro ol.steps { padding-left:20px; margin:6px 0 4px; } .intro ol.steps li { margin:4px 0; }
+.cols { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:4px 24px; }
+.cols ul, .guide ul { padding-left:18px; margin:4px 0; }
+.guide { border-left:3px solid var(--warn); }
+.src { color:var(--muted); font-size:12px; margin:12px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+a { color:inherit; }
+footer { margin-top:32px; font-size:13px; }

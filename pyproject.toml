@@ -1,48 +1,41 @@
 [build-system]
 requires = ["setuptools>=61.0"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
+# Packages the local CLI (maira/) only. The hosted analyzer (maira_hosted/) is
+# deployed from requirements-hosted.txt + Dockerfile.hosted; see docs/HOSTED.md.
 [project]
 name = "maira-ml"
 version = "0.1.0"
-```
+description = "Local CLI that inspects an ML project's folders and result files and suggests next experiments, with LLM-assisted advice."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [{ name = "MAIRA Contributors" }]
+# Imported by maira/: click (CLI), numpy + pandas (result parsing), requests
+# (Ollama), groq (default provider in the setup wizard).
+dependencies = [
+    "click",
+    "numpy",
+    "pandas",
+    "requests",
+    "groq",
+]
+# No license classifier: the repository has no LICENSE file yet.
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 
-**Step 5 — Create `requirements.txt`:**
-```
-pandas
-numpy
-rich
-pydantic
-click
-requests
-groq
-```
+[project.optional-dependencies]
+anthropic = ["anthropic"]
+gemini = ["google-genai"]
 
-**Step 6 — Create `.gitignore`:**
-```
-# Secrets — never commit these
-maira/.config.json
-maira/.memory.json
+[project.scripts]
+maira = "maira.cli:main"
 
-# Python
-__pycache__/
-*.py[cod]
-*.egg-info/
-dist/
-build/
-.eggs/
+[project.urls]
+Repository = "https://github.com/Surya97141/gbmMAIRA"
 
-# Virtual environment
-venv/
-env/
-
-# VS Code
-.vscode/
-
-# Generated experiment scripts — user's own work
-*/maira/generated/
-
-# MAIRA output files in user projects
-maira_research_advice.json
-maira_dataset_decisions.json
-maira_report.md
+[tool.setuptools.packages.find]
+include = ["maira", "maira.*"]

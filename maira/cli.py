@@ -107,10 +107,10 @@ def main(scan, about, status, reset):
 
     \b
     Examples:
-      python maira/main.py --scan /path/to/project
-      python maira/main.py --about
-      python maira/main.py --status
-      python maira/main.py --scan . --reset
+      python maira/cli.py --scan /path/to/project
+      python maira/cli.py --about
+      python maira/cli.py --status
+      python maira/cli.py --scan . --reset
     """
 
     # ── --about ──────────────────────────────────────
@@ -126,9 +126,9 @@ def main(scan, about, status, reset):
     # ── --scan required from here ────────────────────
     if not scan:
         click.echo("\n  Error: --scan is required to analyze a project.")
-        click.echo("  Usage: python maira/main.py --scan /path/to/project")
-        click.echo("  Help:  python maira/main.py --help")
-        click.echo("  Info:  python maira/main.py --about\n")
+        click.echo("  Usage: python maira/cli.py --scan /path/to/project")
+        click.echo("  Help:  python maira/cli.py --help")
+        click.echo("  Info:  python maira/cli.py --about\n")
         return
 
     print("\n  MAIRA — ML Agentic Intelligence for Research Automation")

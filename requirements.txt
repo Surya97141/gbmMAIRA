@@ -1,0 +1,9 @@
+# Local CLI (maira/) runtime dependencies. Keep in sync with
+# [project].dependencies in pyproject.toml.
+# The hosted analyzer uses requirements-hosted.txt instead.
+click
+numpy
+pandas
+requests
+groq
+# Optional providers: pip install anthropic   |   pip install google-genai

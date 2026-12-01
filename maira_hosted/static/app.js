@@ -23,6 +23,11 @@ function evidenceList(items) {
   return ul;
 }
 
+// Tells a reviewer which module produced a report section.
+function sourceNote(modules) {
+  return el("p", { cls: "src", text: "Produced by " + modules });
+}
+
 let aiConfig = null;
 
 async function loadConfig() {
@@ -91,6 +96,17 @@ function renderReport(rep) {
   root.appendChild(el("p", { cls: "muted",
     text: `Commit ${repo.commit_sha} (${repo.ref_resolved}) · ${rep.inventory.file_count} files · analyzed ${repo.analyzed_at}` }));
   root.appendChild(el("p", { cls: "muted", text: rep.scope_notice }));
+  root.appendChild(el("div", { cls: "card guide" }, [
+    el("h2", { text: "How to read this report" }),
+    el("ul", {}, [
+      el("li", { text: "\u201cObserved\u201d sections list what was read from the cited files in this commit." }),
+      el("li", { text: "\u201cNot found\u201d means nothing was found in the places listed as searched. " +
+        "The item may still exist somewhere else." }),
+      el("li", { text: "Gaps and next steps come from fixed rules applied to that evidence, not from a person or an AI." }),
+      el("li", { text: "AI hypotheses, when present, are unverified suggestions and are kept separate." }),
+      el("li", { text: "No section shows that the project runs or that its results reproduce." }),
+    ]),
+  ]));
   if (rep.truncated) root.appendChild(el("p", { cls: "error", text: "Report truncated to fit the output size limit." }));
 
   // Project type
@@ -106,6 +122,7 @@ function renderReport(rep) {
   if (pt.limited_mode) ptCard.appendChild(el("p", { cls: "error",
     text: "Limited artifact summary: paradigm-specific advice is withheld because the type is uncertain." }));
   ptCard.appendChild(evidenceList(pt.signals.map((s) => ({ path: s.path, detail: `${s.detail} → ${s.supports}` }))));
+  ptCard.appendChild(sourceNote("maira_hosted/classify.py"));
   root.appendChild(ptCard);
 
   // Observed results
@@ -137,6 +154,7 @@ function renderReport(rep) {
     res.appendChild(el("h3", { text: "Model artifacts (metadata only — never loaded)" }));
     res.appendChild(evidenceList(arts.map((a) => ({ path: a.path, detail: `${a.bytes} bytes` }))));
   }
+  res.appendChild(sourceNote("maira_hosted/extract.py"));
   root.appendChild(res);
 
   // Reproducibility
@@ -148,6 +166,7 @@ function renderReport(rep) {
     if (c.evidence.length) rc.appendChild(evidenceList(c.evidence));
     else rc.appendChild(el("p", { cls: "muted", text: `Not found. Searched: ${c.searched}` }));
   }
+  rc.appendChild(sourceNote("maira_hosted/checks.py"));
   root.appendChild(rc);
 
   // Gaps + next steps
@@ -159,6 +178,7 @@ function renderReport(rep) {
   const ol = el("ol");
   for (const s of rep.next_steps) ol.appendChild(el("li", { text: s.text }));
   gc.appendChild(ol);
+  gc.appendChild(sourceNote("maira_hosted/checks.py"));
   root.appendChild(gc);
 
   // Skipped
@@ -177,6 +197,7 @@ function renderReport(rep) {
     skc.appendChild(evidenceList(list.map((p) => ({ path: p }))));
   }
   if (!any) skc.appendChild(el("p", { cls: "muted", text: "Nothing was skipped." }));
+  skc.appendChild(sourceNote("maira_hosted/fetcher.py and maira_hosted/analyze.py"));
   root.appendChild(skc);
 
   // AI
@@ -190,6 +211,7 @@ function renderReport(rep) {
     aic.appendChild(evidenceList(h.cited_paths.map((p) => ({ path: p, detail: h.cited_fields.join(", ") }))));
   }
   if (ai.status === "ok" && !ai.hypotheses.length) aic.appendChild(el("p", { text: "No grounded hypotheses were produced." }));
+  aic.appendChild(sourceNote("maira_hosted/ai.py (grounding validator)"));
   root.appendChild(aic);
 }
 

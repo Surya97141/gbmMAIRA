@@ -13,6 +13,40 @@
     <p class="sub">Evidence-grounded research analysis of public GitHub ML repositories.</p>
   </header>
 
+  <section class="card intro" aria-labelledby="how-h">
+    <h2 id="how-h">How an analysis works</h2>
+    <ol class="steps">
+      <li><strong>Fetch.</strong> Confirms the repository is public, pins the branch or tag to one
+        commit, and downloads that snapshot with size limits.</li>
+      <li><strong>Extract.</strong> Reads metric files (CSV, TSV, JSON, NPZ headers) and parses Python
+        and notebooks as text or syntax trees. Nothing is executed.</li>
+      <li><strong>Classify.</strong> Weighs signals such as imports and metric names to label the project
+        type. Every signal cites a file path.</li>
+      <li><strong>Check.</strong> Applies fixed rules for reproducibility evidence, gaps and next steps.</li>
+      <li><strong>AI (optional).</strong> Only with your consent and a server-side key: the AI's
+        hypotheses are shown separately, marked unverified, and dropped if they cite anything not
+        in the evidence.</li>
+    </ol>
+    <div class="cols">
+      <div>
+        <h3>What a report shows</h3>
+        <ul>
+          <li>Which files and fields exist in that exact commit</li>
+          <li>Metric values as recorded in result files</li>
+          <li>Which reproducibility signals were found, partly found or not found, and where it searched</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What a report does not verify</h3>
+        <ul>
+          <li>That the code runs, installs or reproduces its results</li>
+          <li>That recorded metrics are correct or were produced by this code</li>
+          <li>Anything in files that were skipped (listed under “Not analyzed”)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <form id="job-form" autocomplete="off">
     <label for="url">Public GitHub repository URL</label>
     <input id="url" name="url" type="url" required maxlength="200"
@@ -40,6 +74,14 @@
 
   <section id="status" hidden aria-live="polite"></section>
   <section id="report" hidden></section>
+
+  <footer class="muted">
+    Each report section names the module that produced it. Source:
+    <a href="https://github.com/Surya97141/gbmMAIRA/tree/main/maira_hosted" rel="noopener noreferrer">maira_hosted/</a>
+    · Architecture and limits:
+    <a href="https://github.com/Surya97141/gbmMAIRA/blob/main/docs/HOSTED.md" rel="noopener noreferrer">docs/HOSTED.md</a>
+    · Tests: <a href="https://github.com/Surya97141/gbmMAIRA/tree/main/tests/hosted" rel="noopener noreferrer">tests/hosted/</a>
+  </footer>
 </main>
 <script src="/static/app.js"></script>
 </body>

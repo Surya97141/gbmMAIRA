@@ -1,332 +1,217 @@
 <img src="maira/gbmlg.jpeg" width="720" alt="MAIRA — Point · Scan · Discover · Build"/>
 
-# MAIRA — ML Agentic Intelligence for Research Automation.
+# MAIRA — ML Agentic Intelligence for Research Automation
 
-> Point. Scan. Discover. Build.
-> Point MAIRA at any ML project folder. No instrumentation needed.
+MAIRA helps machine-learning researchers and students see what their experiments
+already show and what is still missing: absent baselines, single-seed results,
+undocumented hyperparameters and similar reproducibility gaps. It works from the files a
+project already has (folders, result CSV/JSON/NPZ files, checkpoints), so the project
+doesn't need extra logging code or tracking accounts.
 
-MAIRA reads your folder structure, result files, and model checkpoints — then identifies experiment gaps, architects datasets, diagnoses training curves, scores reproducibility, generates experiment scripts, and automatically closes the feedback loop when experiments complete.
+The repository contains **two separate tools**:
 
-**"Copilot completes your code. MAIRA completes your research."**
+| | **Local CLI** (`maira/`) | **Hosted static analyzer** (`maira_hosted/`) |
+|---|---|---|
+| Input | A project folder on your own machine | A public GitHub repository URL (optional branch, tag or commit) |
+| Runs | In your terminal | As a small web service (FastAPI) with a browser UI |
+| AI | Required for `--scan`: Groq, Anthropic or Gemini API key, or a local Ollama model (no key) | Optional and off by default; when the server has a key, data is sent only if the user ticks a consent box |
+| Writes files | Yes: reports, JSON summaries and generated experiment scripts (after you approve them) go into the scanned project | No; returns a JSON report shown in the browser |
+| Executes project code | No | No |
+| Status | Usable locally | Runs locally; **not deployed anywhere** (see [docs/HOSTED.md](docs/HOSTED.md)) |
 
----
-
-## What Makes MAIRA Different
-
-**Zero instrumentation.** Point MAIRA at any folder — no logging code, no tracking setup, no W&B account.
-```bash
-python maira/cli.py --scan /path/to/any/ml/project
-```
-
-**Domain-agnostic from v0.4.** Works on RL, CV, NLP, tabular ML, disaster prediction, time series — no hardcoded assumptions. The LLM figures out what kind of project it is from scratch.
-```
-Type:       REINFORCEMENT_LEARNING   ← aerial combat DRL project
-Type:       TABULAR_ML               ← flood & disaster prediction project
-Framework:  stable_baselines3 / scikit_learn  ← detected automatically
-```
-
-**Blocks invalid experiments before you waste compute.**
-```
-[✗] TD3 never benchmarked against PPO baseline
-      BLOCKED: Evaluation protocol must match across algorithms
-      FIX:     Use same n_eval_episodes, deterministic=True for all algorithms
-```
-
-**Diagnoses your training curve and tells you what to do.**
-```
-Shape:  ✓  HEALTHY — good
-Steps:  500,000
-Reward: start=3925  peak=3936  final=3671
-→ Curve has converged. Safe to begin benchmarking experiments.
-```
-
-**Scores your research against publication standards — before you submit.**
-```
-Score:  10/14  [██████████████░░░░░░]  Grade: C
-✗ Multiple seed runs missing  — single-seed results are not publishable
-✗ Only 5 eval episodes        — reviewers will ask about this
-✗ No README found             — required for reproducibility
-```
-
-**Automatically closes the feedback loop when experiments complete.**
-```
-[↑ IMPROVED] latency_25ms never tested — gap between 10ms and 50ms
-     File:   logs/metrics/latency_25ms.csv
-     Reward: 3975.800  (delta: +304.517 vs baseline)
-     Memory updated: 1 suggestion marked as complete.
-```
-
-**Remembers everything across runs — longitudinal research memory.**
-```
-Total MAIRA runs:    11
-Improved:             1
-Pending (not run):    2
-```
-
-**Works fully local with Ollama — no data leaves your machine.**
-```bash
-ollama pull llama3.2:3b
-python maira/cli.py --scan /path/to/project  # zero internet required
-```
+> **Project status:** no public deployment exists, no license has been chosen yet
+> (see [License](#license)), and no benchmark of analysis accuracy has been run.
 
 ---
 
-## Full Pipeline — What MAIRA Does
+## Quick start
 
-| Step | What happens |
-|------|-------------|
-| **Scan** | Reads folder structure, result files, model checkpoints. Skips venvs automatically. |
-| **Parse** | Reads top 8 result files (NPZ → CSV → JSON priority) — prevents token overflow on large projects |
-| **Analyze** | LLM identifies project type, framework, baseline metric, gaps — no hardcoded rules **(v0.4)** |
-| **Dependency graph** | Blocks experiments whose preconditions aren't met |
-| **Hyperparam map** | Correlates hyperparameter variants with outcome deltas |
-| **Curve diagnosis** | Diagnoses training curve — PLATEAUED / STILL_RISING / COLLAPSED / OSCILLATING |
-| **Reproducibility score** | Scores project against publication standards — Grade A to F |
-| **Dataset architect** | Splits data with written justification |
-| **Research advisor** | LLM-powered next-step recommendations |
-| **Code writer** | Generates experiment scripts — human approves first **(v0.4: no LLM previews, direct to gate)** |
-| **Auto-detect** | Watches for new result files, measures delta vs baseline automatically |
-| **Memory** | Tracks outcomes across runs, re-ranks suggestions |
+### No-secrets demo: hosted analyzer on your machine (Linux, Python ≥ 3.11)
 
-**Original files are never modified.** All generated scripts go to `your_project/maira/generated/`
-
----
-
-## Install
+This path needs no API key. With no AI provider configured, the server produces only the
+deterministic, evidence-based report and tells the user that AI is unavailable.
 
 ```bash
 git clone https://github.com/Surya97141/gbmMAIRA
 cd gbmMAIRA
-pip install -r requirements.txt
+python -m venv .venv-hosted && . .venv-hosted/bin/activate
+pip install -r requirements-hosted.txt
+uvicorn maira_hosted.app:create_app --factory --no-proxy-headers --host 127.0.0.1 --port 8000
 ```
 
----
+Open <http://127.0.0.1:8000> and paste the URL of any **public** GitHub ML repository.
+The page explains each step. Each report section names the module that produced it, so
+you can move from the result to the code. The server needs outbound access to
+`api.github.com` and `codeload.github.com`. Scanning is disabled on non-Linux platforms
+because the per-job resource limits depend on Linux.
 
-## CLI Usage
+### Local CLI
 
 ```bash
-# Analyze any ML project
-python maira/cli.py --scan /path/to/your/ml/project
-
-# What MAIRA is + provider table
-python maira/cli.py --about
-
-# Current config + memory summary
-python maira/cli.py --status
-
-# Switch LLM provider
-python maira/cli.py --scan /path/to/project --reset
+git clone https://github.com/Surya97141/gbmMAIRA
+cd gbmMAIRA
+pip install -r requirements.txt          # dependencies only; run with python maira/cli.py
+# or: pip install .                      # installs the `maira` command
+python maira/cli.py --help
+python maira/cli.py --about              # works without any provider
+python maira/cli.py --scan /path/to/ml/project
 ```
+
+On the first `--scan`, a setup wizard asks you to choose an LLM provider. It saves the
+choice, including any API key **in plain text**, to `.config.json` next to the CLI code
+(`maira/.config.json` in a source checkout; git-ignored).
+Use `--reset` to choose again. To stay fully local with no key, install
+[Ollama](https://ollama.com) and pick it in the wizard. Optional provider SDKs:
+`pip install anthropic` or `pip install google-genai` (or `pip install ".[anthropic]"`
+/ `".[gemini]"`).
 
 ---
 
-## Python API
+## What a report verifies, and what it does not
+
+Both tools perform **static analysis**: they read files and never run the project, install
+its dependencies, execute notebooks or load model weights.
+
+**A report can tell you:**
+- which result files, metric fields and recorded values exist (hosted reports cite the
+  exact path and commit SHA);
+- whether common reproducibility signals were found. The hosted analyzer looks for
+  declared and pinned dependencies, a fixed seed, reproduction instructions, tests, CI,
+  dataset documentation and committed results. The CLI also scores multiple seed runs,
+  baselines, evaluation episodes, checkpoints and evaluation logs;
+- which gaps and next steps follow from fixed rules applied to that evidence.
+
+**A report does not tell you:**
+- that the code runs, installs, or reproduces its reported numbers;
+- that recorded metrics are correct, or were produced by the code in the repository;
+- anything about files that were skipped (large files, Git LFS objects, submodules and
+  symlinks are listed as "not analyzed" in hosted reports).
+
+"Not found" means MAIRA searched the listed places and found nothing. It does not prove
+the item is missing. AI output, where enabled, is advice: the hosted analyzer labels it
+"unverified" and drops any hypothesis that cites files, fields or numbers that aren't in
+the evidence (see `maira_hosted/ai.py`).
+
+---
+
+## For reviewers: where to find the evidence
+
+```bash
+python -m venv .venv-test && . .venv-test/bin/activate
+pip install -r requirements-hosted.txt pytest pandas
+python -m pytest -c pytest.ini            # hosted analyzer + CLI regression tests
+```
+
+Without `pandas`, the two CLI tests that need it are skipped and the rest still run.
+
+| Claim | Implementation | Tests |
+|---|---|---|
+| Only canonical public `github.com` URLs and safe refs are accepted | `maira_hosted/url_validation.py` | `tests/hosted/test_url_validation.py` |
+| Private repos rejected; snapshot pinned to a commit; hostile archives bounded | `maira_hosted/fetcher.py` | `tests/hosted/test_fetcher.py`, `test_bounds.py` |
+| Evidence is extracted without executing code; NPZ never unpickled | `maira_hosted/extract.py` | `tests/hosted/test_extract.py`, `tests/cli/test_npz_no_pickle.py` |
+| Project type comes with cited signals; uncertain types fall back to limited mode | `maira_hosted/classify.py`, `checks.py` | `tests/hosted/test_classify_and_report.py` |
+| AI output is consented, grounded and kept separate | `maira_hosted/ai.py` | `tests/hosted/test_ai_grounding.py`, `test_ai_enforcement.py` |
+| Each scan runs in a resource-limited process; per-client rate limits | `maira_hosted/worker.py`, `jobs.py` | `tests/hosted/test_isolation.py`, `test_rate_limits.py` |
+| Deployment guide matches the code's settings | `docs/HOSTED.md`, `Dockerfile.hosted` | `tests/hosted/test_deployment_docs.py` |
+
+The hosted architecture, isolation model, environment variables and production
+requirements are in [docs/HOSTED.md](docs/HOSTED.md). The local CLI has only the NPZ
+safety tests above; its analysis stages have no automated tests yet.
+
+---
+
+## Local CLI in more detail
+
+### Pipeline
+
+| Step | What happens | Module |
+|------|-------------|--------|
+| Scan | Walks the folder (skipping virtual environments) and finds result files, checkpoints and code | `scanner/project_scanner.py` |
+| Parse | Reads up to 8 result files (NPZ, then CSV, then JSON) to keep LLM prompts small | `scanner/result_parser.py` |
+| Classify | Keyword rules over folder names and result fields: RL / CV / NLP / tabular | `scanner/schema_detector.py` |
+| Dependency graph | Blocks suggested experiments whose preconditions (baseline, seed, protocol) aren't met | `dependency_graph.py` |
+| Hyperparameter map | Relates hyperparameter variants found in folder and file names to outcome changes | `hyperparam_map.py` |
+| Curve diagnosis | Labels a training curve PLATEAUED / STILL_RISING / COLLAPSED / OSCILLATING / HEALTHY | `curve_diagnosis.py` |
+| Reproducibility score | 10 checks, 14 points, grade A–F; reads `.py` files as text to look for seeds and eval settings | `reproducibility.py` |
+| Dataset architect | Proposes train/val/test splits with a written justification | `dataset/dataset_architect.py` |
+| Research advisor | Sends a summary to the chosen LLM for next-step recommendations | `advisor/llm_advisor.py` |
+| Code writer | Drafts experiment scripts; nothing is saved until you approve | `runner/code_writer.py` |
+| Auto-detect + memory | On later runs, notices new result files and records the change against the baseline | `auto_detect.py`, `memory.py` |
+
+**Known limitations.** Project-type detection is keyword-based, not learned. Several
+dependency-graph rules (baseline file names, latency sweeps) were written for the
+author's reinforcement-learning project and may not apply elsewhere. LLM advice can be
+wrong and is not checked against the evidence the way hosted AI output is.
+
+**What the CLI writes.** It doesn't change your existing files. In the scanned project it
+writes `maira_report.md`, `maira_research_advice.json` and `maira_dataset_decisions.json`
+at the root. It also writes other `maira_*.json` summaries and approved scripts
+(`maira/generated/`) under a `maira/` subfolder. Provider config (`.config.json`) and
+cross-run memory (`.memory.json`) live next to the CLI's own code in `maira/`.
+
+**What leaves your machine.** With Groq, Anthropic or Gemini, a summary of folder names,
+result-file fields and values is sent to that provider. With Ollama, nothing leaves your
+machine.
+
+### Commands
+
+```bash
+python maira/cli.py --scan /path/to/project      # full analysis
+python maira/cli.py --about                      # overview + provider table
+python maira/cli.py --status                     # current config + memory summary
+python maira/cli.py --scan /path/to/project --reset   # choose a different provider
+```
+
+### Python API
 
 ```python
-import sys
-sys.path.insert(0, 'maira')
-import maira
+import maira                       # after `pip install .`
 
-# One liner — full pipeline
-maira.run("/path/to/my/ml/project")
+result = maira.scan("/path/to/project")     # no LLM call
+print(result.project_type, result.gaps)
 
-# Step by step
-result  = maira.scan("/path/to/project")
-print(result.project_type)   # REINFORCEMENT_LEARNING
-print(result.gaps)           # ['latency_25ms never tested', ...]
-
+maira.configure("groq", api_key="...")      # or use the setup wizard
 advice  = maira.advise(result)
 scripts = maira.generate(result, gaps=[result.gaps[0]])
-
-# Configure provider programmatically
-maira.configure("groq", api_key="gsk_...")
+maira.run("/path/to/project")               # whole pipeline
 ```
 
----
-
-## What the Output Looks Like
+### Example output (format only)
 
 ```
-============================================================
-  MAIRA — Project Analysis                          [v0.4]
-============================================================
-
   Type:       REINFORCEMENT_LEARNING
-  Task:       single_agent_rl
-  Framework:  stable_baselines3
   Confidence: HIGH
-
-  Baseline metric: results in ppo_logs/evaluations.npz
-
   Experiment gaps (3 found):
     [HIGH  ] multiple_seeds
     [MEDIUM] ppo_vs_maddpg
-    [LOW   ] sweep_of_hyperparameters
-
-============================================================
-  MAIRA — Training Curve Diagnosis
-============================================================
 
   Shape:     ✓  HEALTHY — good
-  Steps:     500,000
-  Reward:    start=3925.962  peak=3936.495  final=3671.283
-  Ready for evaluation: YES
-
-============================================================
-  MAIRA — Reproducibility Score
-============================================================
-
-  Score:   10/14  [██████████████░░░░░░]
-  Grade:   C
-
-  [✓] +2/2  Random seed fixed
-  [✗] +0/2  Multiple seed runs (≥2)  ← not publishable without this
-  [✓] +2/2  Baseline comparison exists
-
-============================================================
-  MAIRA — Experiment Possibilities
-============================================================
-
-  Found 3 experiment gap(s):
-
-  [1] multiple_seeds
-  [2] ppo_vs_maddpg
-  [3] sweep_of_hyperparameters
-
-  Your choice: 1
-
-  Writing: multiple_seeds
-  Saved:   maira/generated/exp_multiple_seeds_20260306_095228.py
+  Score:     10/14  [██████████████░░░░░░]   Grade: C
+  [✗] +0/2  Multiple seed runs (≥2)
 ```
+
+This excerpt shows the layout of a CLI report. It is not a benchmark or a reproducible
+result.
 
 ---
 
-## Token Limits and Large Projects
-
-MAIRA sends a summary of your result files to the LLM. On projects with many large CSVs (20+ files with wide column schemas), this can exceed free-tier limits.
-
-MAIRA automatically caps files sent to the LLM at 8, prioritising `.npz` → `.csv` → `.json`.
-
-| Provider | Token limit | Suitable for |
-|----------|------------|--------------|
-| Groq free | 12,000 TPM | Most ML projects — RL, CV, NLP, small tabular |
-| Groq paid | 100,000+ TPM | Any project, no file capping needed |
-| Anthropic | 200,000 context | Any project, highest quality analysis |
-| Ollama (local) | RAM-dependent | Unlimited, fully private |
-| Gemini Pro | 1M context | Any project size |
-
----
-
-## Reward / Training Curve Diagnosis
-
-| Shape | Meaning | Action |
-|-------|---------|--------|
-| PLATEAUED | Converged — ready for benchmarking | Run algorithm comparisons now |
-| STILL_RISING | Undertrained — don't benchmark yet | Train more steps first |
-| COLLAPSED | Policy diverged | Reduce LR, use checkpoint before collapse |
-| OSCILLATING | Unstable training | Increase batch size, reduce LR |
-| HEALTHY | Improving, no issues | Continue or begin experiments |
-
----
-
-## Reproducibility Score
+## Repository layout
 
 ```
-Checks performed:
-  ✓ Random seed fixed          (2 pts)
-  ✓ Sufficient eval episodes   (2 pts)  — need ≥ 10
-  ✓ Multiple seed runs         (2 pts)  — need ≥ 2 seeds
-  ✓ Baseline comparison        (2 pts)
-  ✓ Deterministic evaluation   (1 pt)
-  ✓ Dependencies documented    (1 pt)
-  ✓ Model checkpoints saved    (1 pt)
-  ✓ Hyperparameters documented (1 pt)
-  ✓ Evaluation logs saved      (1 pt)
-  ✓ README exists              (1 pt)
-
-  Total: 14 points  |  Grades: A (≥90%) B (≥75%) C (≥60%) D (≥40%) F (<40%)
+maira/                 Local CLI (packaged as `maira-ml`, command `maira`)
+  cli.py, __init__.py  Entry point and Python API
+  scanner/ dataset/ advisor/ runner/ reporter/
+  dependency_graph.py, hyperparam_map.py, curve_diagnosis.py,
+  reproducibility.py, auto_detect.py, memory.py, setup_wizard.py
+maira_hosted/          Hosted static analyzer (FastAPI app + static UI)
+docs/HOSTED.md         Hosted architecture, limits and deployment requirements
+Dockerfile.hosted      Container image for the hosted analyzer (not published)
+tests/                 pytest suite (tests/hosted, tests/cli)
 ```
-
----
-
-## LLM Provider Setup
-
-| Provider | Cost | GPU | Requests/day | Get key |
-|----------|------|-----|--------------|---------|
-| Groq | free tier | none | 14,400 | console.groq.com |
-| Ollama | free | local | unlimited | ollama.ai |
-| Gemini | free tier | none | ~50/day | aistudio.google.com |
-| Anthropic | paid | none | unlimited | console.anthropic.com |
-
-```bash
-# Ollama local setup (Windows + WSL)
-$env:OLLAMA_HOST="0.0.0.0:11434"
-ollama serve
-ollama pull llama3.2:3b
-```
-
----
-
-## Project Structure
-
-```
-maira/
-├── cli.py                   # CLI entry point
-├── __init__.py              # Python API
-├── setup_wizard.py          # First-run provider setup
-├── memory.py                # Feedback loop across runs
-├── analyzer/
-│   └── project_analyzer.py  # v0.4 — LLM project analysis
-├── scanner/
-│   ├── project_scanner.py   # Folder + file discovery (venv-aware)
-│   ├── result_parser.py     # CSV / JSON / NPZ parsing
-│   └── schema_detector.py   # Schema compatibility wrapper
-├── dataset/
-│   └── dataset_architect.py # Train/val/test splits
-├── advisor/
-│   └── llm_advisor.py       # LLM research recommendations
-├── runner/
-│   └── code_writer.py       # Human-in-the-loop code generation
-└── reporter/
-    └── report_generator.py  # Markdown report output
-```
-
----
-
-## Version History
-
-```
-v0.4  LLM-powered project analysis — no hardcoded domain rules
-      Works on any ML domain: RL, CV, NLP, tabular, disaster prediction
-      Virtual environment exclusion — skips venv folders automatically
-      Token overflow protection — smart file cap before LLM call
-      Approval gate fix — flush=True for WSL terminal compatibility
-      Direct approval gate — no LLM previews, no hanging before gate appears
-
-v0.3  Auto-detect completed runs
-      Feedback loop closes without manual intervention
-      Memory updates automatically when results appear
-
-v0.2  Experiment dependency graph — blocks invalid experiments
-      Hyperparameter sensitivity map
-      Reward curve shape diagnosis
-      Reproducibility score — Grade A to F
-
-v0.1  Gap detection, dataset architect, research advisor,
-      code writer + approval gate, memory, multi-provider LLM
-```
-
----
-
-## What MAIRA Does Not Do
-
-- Does not read or execute your code
-- Does not modify any original project files
-- Does not store API keys beyond your local machine
-- Does not run experiments automatically — human approves first
 
 ---
 
 ## License
 
-MIT
+**No license has been chosen yet.** The repository has no `LICENSE` file, so no license
+is granted to reuse the code. Adding one is a pending decision for the repository owner.

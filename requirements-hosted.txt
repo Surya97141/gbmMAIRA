@@ -1,4 +1,4 @@
-# MAIRA hosted service (maira_hosted/). Python >= 3.11.
+# MAIRA hosted service (maira_hosted/). Python >= 3.12.
 fastapi==0.165.0
 uvicorn==0.55.0
 httpx==0.29.0

@@ -26,7 +26,7 @@ The repository contains **two separate tools**:
 
 ## Quick start
 
-### No-secrets demo: hosted analyzer on your machine (Linux, Python ≥ 3.11)
+### No-secrets demo: hosted analyzer on your machine (Linux, Python ≥ 3.12)
 
 This path needs no API key. With no AI provider configured, the server produces only the
 deterministic, evidence-based report and tells the user that AI is unavailable.

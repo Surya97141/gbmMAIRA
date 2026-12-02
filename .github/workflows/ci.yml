@@ -44,8 +44,8 @@ jobs:
       fail-fast: false
       matrix:
         # requirements-hosted.txt pins numpy==2.5.5 (requires Python >= 3.12);
-        # 3.12 matches Dockerfile.hosted, 3.14 is the newest release.
-        python-version: ["3.12", "3.14"]
+        # 3.12 matches Dockerfile.hosted, 3.15 is the newest stable release.
+        python-version: ["3.12", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -67,7 +67,7 @@ jobs:
       fail-fast: false
       matrix:
         # pyproject.toml declares requires-python >= 3.9; test the floor and the newest.
-        python-version: ["3.9", "3.14"]
+        python-version: ["3.9", "3.15"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

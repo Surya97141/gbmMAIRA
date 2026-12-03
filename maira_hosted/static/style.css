@@ -9,7 +9,7 @@ h1 { margin:0; font-size:28px; } .sub { color:var(--muted); margin-top:4px; }
 h2 { font-size:18px; margin:28px 0 8px; } h3 { font-size:15px; margin:16px 0 6px; }
 form, .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin-top:20px; }
 label { display:block; font-weight:600; margin:10px 0 4px; }
-input[type=url], input[type=text] { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px;
+input[type=url], input[type=text], textarea { width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:6px;
   background:var(--bg); color:var(--fg); font:inherit; }
 .notice { border-left:3px solid var(--warn); padding:4px 12px; margin:16px 0; }
 .notice h2 { margin-top:4px; font-size:15px; } .notice ul { padding-left:18px; margin:6px 0; }
@@ -32,3 +32,8 @@ ul.ev { margin:4px 0; padding-left:18px; }
 .src { color:var(--muted); font-size:12px; margin:12px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 a { color:inherit; }
 footer { margin-top:32px; font-size:13px; }
+.restore ul { padding-left:18px; margin:6px 0; }
+.workspace { border-left:3px solid var(--ok); } #ws-origin { overflow-wrap:anywhere; } .workspace.restored { border-left-color:var(--warn); }
+textarea { resize:vertical; }
+ol.steps-done li label { display:inline; font-weight:400; margin:0; }
+ol.steps-done li input { margin-right:6px; }

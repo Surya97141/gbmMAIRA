@@ -12,10 +12,6 @@ from typing import Optional, List
 import json
 
 
-# ─────────────────────────────────────────────────────────
-# Data structures
-# ─────────────────────────────────────────────────────────
-
 @dataclass
 class CurveDiagnosis:
     shape:           str            # PLATEAUED / STILL_RISING / COLLAPSED /
@@ -33,10 +29,6 @@ class CurveDiagnosis:
     actions:         List[str]      = field(default_factory=list)
     ready_for_eval:  bool           = False
 
-
-# ─────────────────────────────────────────────────────────
-# Core diagnosis
-# ─────────────────────────────────────────────────────────
 
 def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
     """
@@ -68,7 +60,6 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
             ready_for_eval = False
         )
 
-    # Compute mean reward per checkpoint
     mean_rewards = results.mean(axis=1)
     n            = len(mean_rewards)
 
@@ -81,7 +72,6 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
     # Variance — measures oscillation
     variance = float(mean_rewards.std())
 
-    # Trend slope — overall direction
     x           = np.arange(n)
     coeffs      = np.polyfit(x, mean_rewards, 1)
     trend_slope = float(coeffs[0])
@@ -93,13 +83,11 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
     late_coeffs = np.polyfit(late_x, late_y, 1) if len(late_y) > 1 else [0, 0]
     late_slope  = float(late_coeffs[0])
 
-    # ── Detect COLLAPSE ──────────────────────────────────
-    # Reward dropped > 20% from peak and never recovered
+    # Collapse: reward dropped > 20% from peak and never recovered.
     drop_from_peak = (peak_reward - final_reward) / (abs(peak_reward) + 1e-8)
     collapse_step  = None
 
     if drop_from_peak > 0.20 and peak_idx < n - 2:
-        # Find where collapse started
         for i in range(peak_idx, n):
             if mean_rewards[i] < peak_reward * 0.80:
                 collapse_step = int(timesteps[i])
@@ -131,8 +119,7 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
             ready_for_eval = False
         )
 
-    # ── Detect OSCILLATING ───────────────────────────────
-    # High variance relative to mean reward range
+    # Oscillating: high variance relative to the reward range.
     reward_range   = peak_reward - start_reward
     norm_variance  = variance / (abs(reward_range) + 1e-8)
 
@@ -162,13 +149,11 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
             ready_for_eval = False
         )
 
-    # ── Detect PLATEAUED ────────────────────────────────
-    # Late slope near zero — reward stopped improving
+    # Plateaued: late slope near zero; reward stopped improving.
     plateau_threshold = abs(trend_slope) * 0.15
     plateau_step      = None
 
     if abs(late_slope) < plateau_threshold or abs(late_slope) < 0.001:
-        # Find where plateau started
         for i in range(int(n * 0.5), n):
             window = mean_rewards[i:]
             if window.std() < variance * 0.3:
@@ -202,7 +187,6 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
             ready_for_eval = True
         )
 
-    # ── Detect STILL RISING ──────────────────────────────
     if late_slope > 0.001:
         pct_of_peak = final_reward / (abs(peak_reward) + 1e-8)
         return CurveDiagnosis(
@@ -231,7 +215,6 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
             ready_for_eval = False
         )
 
-    # ── Default: HEALTHY ────────────────────────────────
     return CurveDiagnosis(
         shape        = "HEALTHY",
         confidence   = "MEDIUM",
@@ -250,10 +233,6 @@ def diagnose_curve(project_root: str) -> Optional[CurveDiagnosis]:
     )
 
 
-# ─────────────────────────────────────────────────────────
-# ASCII curve visualisation
-# ─────────────────────────────────────────────────────────
-
 def _ascii_curve(mean_rewards: np.ndarray, width: int = 40,
                  height: int = 6) -> List[str]:
     """Draw a tiny ASCII reward curve."""
@@ -261,11 +240,9 @@ def _ascii_curve(mean_rewards: np.ndarray, width: int = 40,
     mx  = mean_rewards.max()
     rng = mx - mn if mx != mn else 1.0
 
-    # Downsample to width
     indices = np.linspace(0, len(mean_rewards) - 1, width).astype(int)
     samples = mean_rewards[indices]
 
-    # Normalise to height
     rows = []
     for row in range(height - 1, -1, -1):
         threshold = mn + (row / (height - 1)) * rng
@@ -280,10 +257,6 @@ def _ascii_curve(mean_rewards: np.ndarray, width: int = 40,
     rows.append(f"  └{'─' * width}┘")
     return rows
 
-
-# ─────────────────────────────────────────────────────────
-# Print
-# ─────────────────────────────────────────────────────────
 
 def print_curve_diagnosis(diagnosis: Optional[CurveDiagnosis]) -> None:
     print("\n" + "="*60)
@@ -315,7 +288,6 @@ def print_curve_diagnosis(diagnosis: Optional[CurveDiagnosis]) -> None:
     if diagnosis.plateau_step:
         print(f"  Plateau from step: {diagnosis.plateau_step:,}")
 
-    # ASCII curve
     try:
         npz  = Path(diagnosis.__class__.__module__)  # placeholder
         data = np.load(
@@ -343,10 +315,6 @@ def print_curve_diagnosis(diagnosis: Optional[CurveDiagnosis]) -> None:
         print(f"    • {action}")
     print()
 
-
-# ─────────────────────────────────────────────────────────
-# Save
-# ─────────────────────────────────────────────────────────
 
 def save_curve_diagnosis(diagnosis: Optional[CurveDiagnosis],
                           project_root: str) -> None:

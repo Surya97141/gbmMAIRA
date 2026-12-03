@@ -15,10 +15,6 @@ from typing import List, Dict, Optional, Tuple
 from dataclasses import dataclass, field
 
 
-# ─────────────────────────────────────────────────────────
-# Data structures
-# ─────────────────────────────────────────────────────────
-
 @dataclass
 class DetectedResult:
     gap:          str
@@ -29,10 +25,6 @@ class DetectedResult:
     delta:        Optional[float] = None
     outcome:      str        = "unknown"  # improved/degraded/no_change
 
-
-# ─────────────────────────────────────────────────────────
-# Match result files to gaps
-# ─────────────────────────────────────────────────────────
 
 RESULT_PATTERNS = {
     "latency_25ms":  ["latency_25ms", "latency25ms", "25ms"],
@@ -52,7 +44,6 @@ def _match_file_to_gap(filepath: str,
     for gap in gaps:
         gap_lower = gap.lower()
 
-        # Direct keyword match
         keywords = gap_lower.replace(" ", "_").split("_")
         keywords = [k for k in keywords if len(k) > 2]
 
@@ -60,7 +51,6 @@ def _match_file_to_gap(filepath: str,
         if matches >= 2:
             return gap
 
-        # Pattern matching
         for pattern_gap, patterns in RESULT_PATTERNS.items():
             if pattern_gap in gap_lower:
                 if any(p.lower() in fname for p in patterns):
@@ -69,10 +59,6 @@ def _match_file_to_gap(filepath: str,
     return None
 
 
-# ─────────────────────────────────────────────────────────
-# Read reward from result file
-# ─────────────────────────────────────────────────────────
-
 def _read_reward_from_csv(filepath: str) -> Optional[float]:
     """Read mean reward from a CSV result file."""
     try:
@@ -80,8 +66,7 @@ def _read_reward_from_csv(filepath: str) -> Optional[float]:
         df = pd.read_csv(filepath, header=None)
         if df.empty:
             return None
-        # Generated scripts write: [timestep, mean_reward, std_reward]
-        # Column 1 is mean_reward
+        # Generated scripts write rows of [timestep, mean_reward, std_reward].
         if df.shape[1] >= 2:
             return float(df.iloc[-1, 1])
         return float(df.iloc[-1, 0])
@@ -126,10 +111,6 @@ def _get_baseline_reward(project_root: str) -> Optional[float]:
     return None
 
 
-# ─────────────────────────────────────────────────────────
-# Load generated script registry
-# ─────────────────────────────────────────────────────────
-
 def _load_generated_registry(project_root: str) -> Dict:
     """
     Build a registry of generated scripts and when they were written.
@@ -153,10 +134,6 @@ def _load_generated_registry(project_root: str) -> Dict:
     return registry
 
 
-# ─────────────────────────────────────────────────────────
-# Core — scan for new result files
-# ─────────────────────────────────────────────────────────
-
 def auto_detect_completed_runs(project_root: str,
                                  gaps: List[str]) -> List[DetectedResult]:
     """
@@ -169,13 +146,11 @@ def auto_detect_completed_runs(project_root: str,
     baseline  = _get_baseline_reward(project_root)
     detected  = []
 
-    # Find the earliest script write time
     earliest_script_time = min(
         (v["written_at"] for v in registry.values()),
         default=0
     )
 
-    # Scan for new CSV and NPZ files
     scan_patterns = [
         ("logs/metrics", "*.csv", "csv"),
         ("logs",         "*.csv", "csv"),
@@ -197,7 +172,6 @@ def auto_detect_completed_runs(project_root: str,
                                      "latency_sweep_v1.csv"]:
                 continue
 
-            # Skip empty files
             if result_file.stat().st_size == 0:
                 continue
 
@@ -211,7 +185,6 @@ def auto_detect_completed_runs(project_root: str,
                 continue
             found_files.add(rel_path)
 
-            # Match to a gap
             matched_gap = _match_file_to_gap(str(result_file), gaps)
             if not matched_gap:
                 # Try matching against generated script names
@@ -219,7 +192,6 @@ def auto_detect_completed_runs(project_root: str,
                     if any(kw in result_file.stem.lower()
                            for kw in script_name.split("_")
                            if len(kw) > 3):
-                        # Find the gap this script belongs to
                         for gap in gaps:
                             if any(kw in gap.lower()
                                    for kw in result_file.stem.lower().split("_")
@@ -231,14 +203,12 @@ def auto_detect_completed_runs(project_root: str,
             if not matched_gap:
                 continue
 
-            # Read reward
             mean_reward = None
             if ftype == "csv":
                 mean_reward = _read_reward_from_csv(str(result_file))
             elif ftype == "npz":
                 mean_reward = _read_reward_from_npz(str(result_file))
 
-            # Calculate delta vs baseline
             delta   = None
             outcome = "unknown"
             if mean_reward is not None and baseline is not None:
@@ -265,10 +235,6 @@ def auto_detect_completed_runs(project_root: str,
     return detected
 
 
-# ─────────────────────────────────────────────────────────
-# Update memory with detected results
-# ─────────────────────────────────────────────────────────
-
 def update_memory_with_detections(detected: List[DetectedResult],
                                    project_root: str) -> int:
     """
@@ -279,8 +245,6 @@ def update_memory_with_detections(detected: List[DetectedResult],
         return 0
 
     memory_path = Path(project_root).parent.parent
-    # Find memory.json — it's in the MAIRA install dir
-    # Try common locations
     possible_memory = [
         Path("/mnt/d/gbmMAIRA/maira/.memory.json"),
         Path(__file__).parent / ".memory.json",
@@ -324,10 +288,6 @@ def update_memory_with_detections(detected: List[DetectedResult],
     return updated
 
 
-# ─────────────────────────────────────────────────────────
-# Print
-# ─────────────────────────────────────────────────────────
-
 def print_auto_detect(detected: List[DetectedResult],
                        updated: int) -> None:
     print("\n" + "="*60)
@@ -365,10 +325,6 @@ def print_auto_detect(detected: List[DetectedResult],
         print(f"  Memory updated: {updated} suggestion(s) marked as complete.")
     print()
 
-
-# ─────────────────────────────────────────────────────────
-# Save detection log
-# ─────────────────────────────────────────────────────────
 
 def save_detection_log(detected: List[DetectedResult],
                         project_root: str) -> None:

@@ -113,17 +113,14 @@ def main(scan, about, status, reset):
       python maira/cli.py --scan . --reset
     """
 
-    # ── --about ──────────────────────────────────────
     if about:
         print_about()
         return
 
-    # ── --status ─────────────────────────────────────
     if status:
         print_status()
         return
 
-    # ── --scan required from here ────────────────────
     if not scan:
         click.echo("\n  Error: --scan is required to analyze a project.")
         click.echo("  Usage: python maira/cli.py --scan /path/to/project")
@@ -136,14 +133,12 @@ def main(scan, about, status, reset):
 
     root = os.path.abspath(scan)
 
-    # Reset config if requested
     if reset:
         config_path = os.path.join(os.path.dirname(__file__),".config.json")
         if os.path.exists(config_path):
             os.remove(config_path)
             print("  Config reset.\n")
 
-    # Load or create config via wizard
     config      = get_or_setup_config()
     provider    = config["provider"]
     api_key     = config.get("api_key")
@@ -152,7 +147,6 @@ def main(scan, about, status, reset):
 
     print(f"  Provider: {provider} | Model: {model}\n")
 
-    # ── D1 — Scan + Parse + Schema ───────────────────
     project_scan = scan_project(root)
     print_scan(project_scan)
 
@@ -162,7 +156,6 @@ def main(scan, about, status, reset):
     schema = detect_schema(project_scan, parsed)
     print_schema(schema)
 
-    # ── v0.2 — Dependency Graph ───────────────────────
     from dependency_graph import (build_dependency_graph,
                                    print_dependency_graph,
                                    save_dependency_graph,
@@ -171,7 +164,6 @@ def main(scan, about, status, reset):
     print_dependency_graph(dep_nodes)
     save_dependency_graph(dep_nodes, root)
 
-    # ── v0.2 — Hyperparameter Sensitivity Map ─────────
     from hyperparam_map import (build_hyperparam_map,
                                  print_hyperparam_map,
                                  save_hyperparam_map)
@@ -181,7 +173,6 @@ def main(scan, about, status, reset):
     print_hyperparam_map(hparam_results)
     save_hyperparam_map(hparam_results, root)
 
-    # ── v0.2 — Reward Curve Diagnosis ─────────────────
     from curve_diagnosis import (diagnose_curve,
                                   print_curve_diagnosis,
                                   save_curve_diagnosis)
@@ -196,7 +187,6 @@ def main(scan, about, status, reset):
             if "td3" not in g.lower() and "benchmark" not in g.lower()
         ]
 
-    # ── v0.2 — Reproducibility Score ──────────────────
     from reproducibility import (compute_reproducibility_score,
                                   print_reproducibility_score,
                                   save_reproducibility_score)
@@ -204,16 +194,13 @@ def main(scan, about, status, reset):
     print_reproducibility_score(repro)
     save_reproducibility_score(repro, root)
 
-    # ── Only pass READY gaps to advisor and code writer ─
     ready_gaps = get_ready_gaps(dep_nodes)
     if ready_gaps:
         schema.experiment_gap = ready_gaps
-    # If all blocked — keep all gaps so pipeline doesn't break
-    # but warn the user
+    # If all are blocked, keep every gap so the pipeline still runs, and warn.
     if not ready_gaps:
         print("  Warning: all gaps blocked by preconditions.")
         print("  Showing all gaps — fix blockers before running.\n")
-    # ── v0.3 — Auto-detect Completed Runs ─────────────
     from auto_detect import (auto_detect_completed_runs,
                               update_memory_with_detections,
                               print_auto_detect,
@@ -222,7 +209,6 @@ def main(scan, about, status, reset):
     mem_updated = update_memory_with_detections(detected, root)
     print_auto_detect(detected, mem_updated)
     save_detection_log(detected, root)
-    # ── Feedback Memory — measure past outcomes ───────
     updates = measure_outcomes(root)
     if updates:
         print(f"  Feedback: {len(updates)} suggestion(s) now have results.")
@@ -230,18 +216,14 @@ def main(scan, about, status, reset):
             print(f"    [{u['outcome'].upper()}] {u['gap']} — delta={u['delta']}")
         print()
 
-    # ── Rank gaps using memory ────────────────────────
     schema.experiment_gap = rank_gaps_by_history(schema.experiment_gap)
 
-    # ── Print memory report ───────────────────────────
     print_memory_report()
 
-    # ── D2 — Dataset Architect ────────────────────────
     decisions = architect_dataset(project_scan.result_files, root)
     print_decisions(decisions)
     save_decisions(decisions, root)
 
-    # ── D4 — Research Advisor ─────────────────────────
     advice = get_advice(
         schema, decisions, parsed,
         api_key     = api_key,
@@ -252,10 +234,8 @@ def main(scan, about, status, reset):
     print_advice(advice)
     save_advice(advice, root)
 
-    # ── D5 — Report ───────────────────────────────────
     save_report(root)
 
-    # ── L1 — Human-in-the-Loop Code Writer ────────────
     written = run_hitl_pipeline(
         schema, project_scan, root,
         provider    = provider,
@@ -264,7 +244,6 @@ def main(scan, about, status, reset):
         ollama_host = ollama_host
     )
 
-    # ── Record this run in memory ─────────────────────
     all_gaps      = schema.experiment_gap
     approved_gaps = all_gaps if written else []
     record_suggestions(all_gaps, approved_gaps, root)

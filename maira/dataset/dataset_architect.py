@@ -37,12 +37,10 @@ def _split_episodic(data: List[Dict], path: str) -> DatasetDecision:
     n       = len(data)
     reasons = []
 
-    # Sort by episode_id if present
     if 'episode_id' in data[0]:
         data = sorted(data, key=lambda x: x['episode_id'])
         reasons.append("Sorted by episode_id to preserve temporal order.")
 
-    # Choose split ratio based on dataset size
     if n < 20:
         train_r, val_r, test_r = 0.7, 0.15, 0.15
         reasons.append(f"Small dataset ({n} episodes) — using 70/15/15 split to preserve test integrity.")

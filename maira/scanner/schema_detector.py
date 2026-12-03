@@ -54,7 +54,6 @@ def _detect_gaps(scan: ProjectScan) -> List[str]:
     exp_dirs = [d.lower() for d in scan.experiment_dirs]
     joined   = ' '.join(exp_dirs)
 
-    # Latency gaps
     if 'latency_10ms'  in joined and \
        'latency_50ms'  in joined and \
        'latency_100ms' in joined and \
@@ -64,21 +63,18 @@ def _detect_gaps(scan: ProjectScan) -> List[str]:
     if 'latency_100ms' in joined and 'latency_200ms' not in joined:
         gaps.append("latency_200ms never tested — upper bound unknown")
 
-    # Observation gaps
     if 'obs_20' in joined and 'obs_50' in joined and 'obs_80' in joined:
         if 'obs_30' not in joined:
             gaps.append("obs_30_percent never tested — gap in observation sweep")
         if 'obs_10' not in joined:
             gaps.append("obs_10_percent never tested — extreme degradation unknown")
 
-    # Combined degradation gaps
     if 'degraded_combined' in joined:
         if 'obs_20_latency' not in joined:
             gaps.append("obs_20 + latency_100ms combined never tested")
         if 'obs_80_latency' not in joined:
             gaps.append("obs_80 + latency_10ms combined never tested")
 
-    # Algorithm gaps
     if 'ppo' in joined and 'sac' not in joined:
         gaps.append("SAC never benchmarked — only PPO tested")
     if 'ppo' in joined and 'td3' not in joined:
@@ -109,7 +105,6 @@ def detect_schema(scan: ProjectScan,
         confidence = "LOW"
         best_type  = "UNKNOWN"
 
-    # Collect evidence
     evidence = []
     for keyword_set, label in [
         (RL_KEYWORDS, "RL"), (CV_KEYWORDS, "CV"),

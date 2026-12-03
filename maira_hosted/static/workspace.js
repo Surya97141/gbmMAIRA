@@ -1,11 +1,6 @@
 "use strict";
-// Portable MAIRA workspace files: build, serialize and validate.
-//
-// A workspace is a JSON file the user downloads after an analysis and can open
-// again later. It is a saved copy: restoring one never contacts the server,
-// re-checks the repository, or resumes any analysis. Validation here is strict
-// because imported files are untrusted; app.js still renders every value with
-// textContent only.
+// Workspace files are saved copies: restoring one never contacts the server.
+// Imports are untrusted, so validation is strict (app.js still uses textContent only).
 (function (root) {
   const FORMAT = "maira-workspace";
   const FORMAT_VERSION = 1;
@@ -99,9 +94,8 @@
     });
   }
 
-  // Only the analysis report (exactly as the server returned it), its
-  // provenance, and the user's own notes and checkboxes are written. Server
-  // configuration, consent choices and credentials are never part of it.
+  // Written: the report as the server returned it, its provenance, and the user's
+  // notes and ticks. Never written: server configuration, consent or credentials.
   function buildWorkspace(report, notes, done, now = new Date()) {
     validateReport(report);
     const repo = report.repository;

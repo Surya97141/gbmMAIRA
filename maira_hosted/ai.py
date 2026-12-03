@@ -212,9 +212,8 @@ _PATHLIKE = re.compile(
 _NUMBER = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?(?:[eE][-+]?\d+)?\s?%?)(?![\w.]*\w)")
 _IDENTIFIER = re.compile(r"[\w./\[\]-]+")
 
-# Advice that only makes sense for one paradigm. A hypothesis for a project of a
-# different (or unknown) type that uses these terms is rejected, unless the term
-# is literally part of an extracted field name.
+# Paradigm-specific terms: a hypothesis using them for a project of another (or
+# unknown) type is rejected, unless the term is part of an extracted field name.
 PARADIGM_TERMS: dict[str, tuple[str, ...]] = {
     "REINFORCEMENT_LEARNING": (
         r"rewards?", r"reinforcement", r"\bRL\b", r"ppo", r"dqn", r"a2c", r"a3c", r"sac",

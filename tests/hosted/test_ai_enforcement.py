@@ -45,8 +45,6 @@ def _ground(raw, label="SUPERVISED_LEARNING"):
     return ground_hypotheses(raw, PATHS, FIELDS, NUMS, label)
 
 
-# ── paradigm enforcement ──────────────────────────────────────────────
-
 @pytest.mark.parametrize("text", [
     "Shape the reward function and tune the PPO policy.",
     "Increase the replay buffer size.",
@@ -80,8 +78,6 @@ def test_unknown_project_type_rejects_paradigm_advice():
     assert acc == [] and rej == 1
 
 
-# ── numbers ───────────────────────────────────────────────────────────
-
 @pytest.mark.parametrize("text", ["Train for 50 epochs.", "Use 5-fold splits.",
                                   "Aim for 1e-3 learning rate.", "Expect a 12% gain."])
 def test_unsupported_numbers_rejected(text):
@@ -93,8 +89,6 @@ def test_known_numbers_and_digits_inside_names_allowed():
                              "come from reports/runs.csv.", fields=("top5_accuracy",)))
     assert len(acc) == 1
 
-
-# ── malformed / truncated output ──────────────────────────────────────
 
 @pytest.mark.parametrize("raw", [
     'Here you go: {"hypotheses": []}',                       # prose around JSON
@@ -149,8 +143,6 @@ def test_limited_mode_sends_nothing():
     assert r.status == "skipped_limited_mode" and p.calls == 0
 
 
-# ── payload ───────────────────────────────────────────────────────────
-
 def test_payload_always_valid_json_within_limit():
     core = _core()
     core["observed"]["result_files"] = [
@@ -181,8 +173,6 @@ def test_config_serves_disclosure(monkeypatch):
     assert cfg["ai_data_sent"] == list(PAYLOAD_DISCLOSURE.values())
     assert "dependency lists" in cfg["ai_data_not_sent"]
 
-
-# ── SDK availability (finding 4) ──────────────────────────────────────
 
 def test_missing_sdk_reports_ai_unavailable(monkeypatch):
     monkeypatch.setattr(ai_mod, "_sdk_installed", lambda name: False)
@@ -231,8 +221,6 @@ def test_ai_timeout_comes_from_limits(tmp_path):
                        work_dir=str(tmp_path))
     assert seen["timeout"] == 12.5
 
-
-# ── classifier false positives ────────────────────────────────────────
 
 def _classify(tmp_path, entries):
     tar = make_tar(tmp_path / "c.tar.gz", entries)

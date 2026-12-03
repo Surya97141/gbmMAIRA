@@ -190,8 +190,6 @@ def _to_float(s: str) -> float | None:
     return v if math.isfinite(v) else None
 
 
-# ── CSV ────────────────────────────────────────────────────────────────
-
 def parse_csv(path: str, data: bytes, limits: Limits) -> ResultFile:
     rf = ResultFile(path=path, format="tsv" if _ext(path) == ".tsv" else "csv")
     text = data.decode("utf-8", errors="replace")
@@ -253,8 +251,6 @@ def parse_csv(path: str, data: bytes, limits: Limits) -> ResultFile:
             rf.observations.append(MetricObservation(path, name, lv, "last", sctx))
     return rf
 
-
-# ── JSON ───────────────────────────────────────────────────────────────
 
 def parse_json_result(path: str, data: bytes, limits: Limits,
                       facts: list[dict[str, Any]]) -> ResultFile:
@@ -318,7 +314,7 @@ def parse_json_result(path: str, data: bytes, limits: Limits,
     return rf
 
 
-# ── NPZ (no pickle, ever) ──────────────────────────────────────────────
+# NPZ: no pickle, ever.
 
 def parse_npz(path: str, data: bytes, limits: Limits) -> ResultFile:
     import numpy as np
@@ -391,7 +387,7 @@ def parse_npz(path: str, data: bytes, limits: Limits) -> ResultFile:
     return rf
 
 
-# ── Code (parsed, never executed) ──────────────────────────────────────
+# Code: parsed, never executed.
 
 def _call_name(node: ast.Call) -> str | None:
     f = node.func
@@ -470,8 +466,6 @@ def _notebook_source(data: bytes) -> str | None:
     return "\n\n".join(chunks)
 
 
-# ── Dependencies ───────────────────────────────────────────────────────
-
 _REQ_NAME = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 
 
@@ -523,8 +517,6 @@ def parse_dependencies(path: str, data: bytes) -> list[tuple[str, bool]] | None:
         return deps
     return None
 
-
-# ── Orchestration ──────────────────────────────────────────────────────
 
 def extract_evidence(snapshot: RepoSnapshot, limits: Limits, deadline: Deadline) -> Evidence:
     ev = Evidence(snapshot=snapshot)

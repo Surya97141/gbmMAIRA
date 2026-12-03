@@ -1,8 +1,6 @@
 "use strict";
-// Runs the real static UI scripts (workspace.js + app.js) against a minimal
-// fake DOM so pytest can check workspace export/import without a browser.
+// Runs workspace.js + app.js against a fake DOM; prints one JSON observation object.
 // Usage: node ui_harness.js <static_dir> <scenario> <report.json> [workspace-file]
-// Prints one JSON object with the observations for the scenario.
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");

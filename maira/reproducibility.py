@@ -12,10 +12,6 @@ from typing import List, Tuple
 import re
 
 
-# ─────────────────────────────────────────────────────────
-# Data structures
-# ─────────────────────────────────────────────────────────
-
 @dataclass
 class ReproCheck:
     name:        str
@@ -35,10 +31,6 @@ class ReproScore:
     checks:      List[ReproCheck] = field(default_factory=list)
     top_fixes:   List[str]        = field(default_factory=list)
 
-
-# ─────────────────────────────────────────────────────────
-# Individual checks
-# ─────────────────────────────────────────────────────────
 
 def _check_seed_fixed(root: Path) -> ReproCheck:
     """Are random seeds fixed in the code?"""
@@ -260,10 +252,6 @@ def _check_readme_exists(root: Path) -> ReproCheck:
     )
 
 
-# ─────────────────────────────────────────────────────────
-# Core — run all checks and compute score
-# ─────────────────────────────────────────────────────────
-
 def compute_reproducibility_score(project_root: str) -> ReproScore:
     root   = Path(project_root)
     checks = [
@@ -283,7 +271,6 @@ def compute_reproducibility_score(project_root: str) -> ReproScore:
     max_total = sum(c.max_points for c in checks)
     pct       = total / max_total if max_total > 0 else 0
 
-    # Grade
     if pct >= 0.90:
         grade   = "A"
         verdict = "Publication ready"
@@ -300,7 +287,6 @@ def compute_reproducibility_score(project_root: str) -> ReproScore:
         grade   = "F"
         verdict = "Not reproducible — major issues"
 
-    # Top fixes — failed checks sorted by max_points desc
     failed   = [c for c in checks if not c.passed]
     failed.sort(key=lambda c: c.max_points, reverse=True)
     top_fixes = [c.fix for c in failed[:4]]
@@ -314,10 +300,6 @@ def compute_reproducibility_score(project_root: str) -> ReproScore:
         top_fixes = top_fixes,
     )
 
-
-# ─────────────────────────────────────────────────────────
-# Print
-# ─────────────────────────────────────────────────────────
 
 def print_reproducibility_score(score: ReproScore) -> None:
     print("\n" + "="*60)
@@ -345,10 +327,6 @@ def print_reproducibility_score(score: ReproScore) -> None:
             print(f"    {i}. {fix}")
     print()
 
-
-# ─────────────────────────────────────────────────────────
-# Save
-# ─────────────────────────────────────────────────────────
 
 def save_reproducibility_score(score: ReproScore,
                                 project_root: str) -> None:

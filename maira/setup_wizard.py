@@ -105,7 +105,7 @@ def run_wizard() -> dict:
 
     config = {}
 
-    # ── Groq ──────────────────────────────────────────
+    # Groq
     if choice == "1":
         print("\n  Get your free Groq key at: console.groq.com")
         print("  Sign in → API Keys → Create key → Copy it\n")
@@ -121,7 +121,7 @@ def run_wizard() -> dict:
             "model":    "llama-3.3-70b-versatile"
         }
 
-    # ── Ollama ────────────────────────────────────────
+    # Ollama
     elif choice == "2":
         print("\n  Checking for Ollama...")
 
@@ -180,7 +180,7 @@ def run_wizard() -> dict:
         }
         print(f"  Ollama configured — model: {model}")
 
-    # ── Gemini ────────────────────────────────────────
+    # Gemini
     elif choice == "3":
         print("\n  Get your free Gemini key at: aistudio.google.com")
         api_key = input("  Paste your Gemini API key: ").strip()
@@ -195,7 +195,7 @@ def run_wizard() -> dict:
             "model":    "gemini-2.0-flash"
         }
 
-    # ── Anthropic ─────────────────────────────────────
+    # Anthropic
     elif choice == "4":
         print("\n  Get your Anthropic key at: console.anthropic.com")
         api_key = input("  Paste your Anthropic API key: ").strip()

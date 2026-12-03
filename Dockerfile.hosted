@@ -1,16 +1,4 @@
-# MAIRA hosted analyzer.
-#
-# Build (deterministic analysis only; AI reported unavailable):
-#   docker build -f Dockerfile.hosted -t maira-hosted .
-# Build with an AI provider SDK (must match MAIRA_AI_PROVIDER at runtime):
-#   docker build -f Dockerfile.hosted --build-arg MAIRA_AI_SDK=anthropic -t maira-hosted .
-#
-# Run (example; see docs/HOSTED.md for the full isolation checklist). Container
-# memory must cover the web process (~150 MiB) plus MAIRA_MAX_CONCURRENT_JOBS x
-# MAIRA_WORKER_MEMORY_MB of address space; RSS is normally far lower.
-#   docker run --read-only --tmpfs /tmp:size=256m --cap-drop ALL \
-#     --security-opt no-new-privileges --pids-limit 128 --memory 2560m --cpus 2 \
-#     -p 8000:8000 --env-file maira.env maira-hosted
+# MAIRA hosted analyzer. Build, run and isolation settings: docs/HOSTED.md.
 FROM python:3.12-slim
 
 ARG MAIRA_AI_SDK=""

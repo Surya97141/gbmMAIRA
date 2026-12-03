@@ -22,7 +22,6 @@ def generate_report(root: str) -> str:
     root = Path(root)
     now  = datetime.now().strftime("%Y-%m-%d %H:%M")
 
-    # Load all MAIRA outputs
     advice    = load_json(root / "maira_research_advice.json")
     decisions = load_json(root / "maira_dataset_decisions.json")
 
@@ -32,7 +31,6 @@ def generate_report(root: str) -> str:
 
     lines = []
 
-    # Header
     lines += [
         "# MAIRA Research Report",
         f"**Generated:** {now}",
@@ -43,7 +41,6 @@ def generate_report(root: str) -> str:
         "",
     ]
 
-    # Experiment Gaps
     lines += [
         "## Experiment Gaps Detected",
         "",
@@ -56,7 +53,6 @@ def generate_report(root: str) -> str:
         lines.append("- No gaps detected.")
     lines.append("")
 
-    # Dataset Decisions
     lines += [
         "---",
         "",
@@ -77,7 +73,6 @@ def generate_report(root: str) -> str:
         )
     lines.append("")
 
-    # Justifications
     lines += [
         "### Split Justifications",
         "",
@@ -88,7 +83,6 @@ def generate_report(root: str) -> str:
             lines.append(f"- {j}")
         lines.append("")
 
-    # AI_Advice
     lines += [
         "---",
         "",

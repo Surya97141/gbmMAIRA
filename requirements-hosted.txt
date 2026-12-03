@@ -4,8 +4,5 @@ uvicorn==0.55.0
 httpx==0.29.0
 numpy==2.5.5
 pydantic==2.14.4
-# Optional AI provider SDKs live in requirements-ai-anthropic.txt and
-# requirements-ai-groq.txt (Dockerfile.hosted: --build-arg MAIRA_AI_SDK=...).
-# Without the SDK the service reports AI as unavailable.
-# Tests:
-#   pytest==9.2.0
+# Optional AI SDKs: requirements-ai-{anthropic,groq}.txt; without one, AI is
+# reported unavailable. Tests also need pytest==9.2.0.

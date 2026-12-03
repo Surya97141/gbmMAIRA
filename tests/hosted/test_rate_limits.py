@@ -15,8 +15,6 @@ from maira_hosted.jobs import JobManager, SlidingWindowLimiter, client_key
 URL = "https://github.com/a/b"
 
 
-# ── limiter state ─────────────────────────────────────────────────────
-
 def test_limiter_expires_idle_keys():
     lim = SlidingWindowLimiter(5, 60.0)
     for i in range(12_001):
@@ -41,8 +39,6 @@ def test_ipv6_grouped_by_64_and_mapped_ipv4():
     assert client_key("::ffff:203.0.113.7") == "203.0.113.7"
     assert client_key("not-an-ip") == "invalid"
 
-
-# ── trusted proxies ───────────────────────────────────────────────────
 
 @pytest.mark.parametrize("raw", ["*", "0.0.0.0/0", "::/0", "10.0.0.0/7", "2001::/16"])
 def test_unsafe_proxy_config_refused(raw):
@@ -88,8 +84,6 @@ def test_forwarded_header_used_behind_trusted_proxy():
     assert ok == [202, 202, 429]  # per real client, not per proxy
 
 
-# ── request throttling and body limits ────────────────────────────────
-
 def test_polling_throttled_but_healthz_exempt():
     c = _client(env={"MAIRA_REQUESTS_PER_CLIENT_PER_MINUTE": "3"})
     codes = [c.get("/api/jobs/" + "0" * 32).status_code for _ in range(4)]
@@ -116,8 +110,6 @@ def test_body_limits_and_content_type():
     assert c.post("/api/jobs", content="{bad",
                   headers={"Content-Type": "application/json"}).status_code == 422
 
-
-# ── cancellation and retention ────────────────────────────────────────
 
 def test_cancel_endpoint_stops_running_job():
     started = threading.Event()

@@ -135,7 +135,6 @@ class JobManager:
         self._pool = ThreadPoolExecutor(max_workers=self.max_workers,
                                         thread_name_prefix="maira-job")
 
-    # ── retention ─────────────────────────────────────────────────────
     def _prune(self) -> None:
         now = time.monotonic()
         for jid in [j.id for j in self._jobs.values()
@@ -156,7 +155,6 @@ class JobManager:
                     "active": sum(1 for j in self._jobs.values() if j.status in ACTIVE),
                     "report_bytes": sum(j.report_bytes for j in self._jobs.values())}
 
-    # ── API ───────────────────────────────────────────────────────────
     def submit(self, url: str, ref: str | None, ai_consent: bool, client: str) -> Job:
         repo = parse_repo_url(url)  # validate before consuming quota
         safe_ref = validate_ref(ref)

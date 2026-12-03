@@ -13,10 +13,6 @@ from dataclasses import dataclass, field
 from typing import List, Dict, Optional, Tuple
 
 
-# ─────────────────────────────────────────────────────────
-# Data structures
-# ─────────────────────────────────────────────────────────
-
 @dataclass
 class HparamVariant:
     name:         str
@@ -37,10 +33,6 @@ class SensitivityResult:
     sensitivity:  str            # HIGH / MEDIUM / LOW
     insight:      str
 
-
-# ─────────────────────────────────────────────────────────
-# Extract hparams from folder names and config files
-# ─────────────────────────────────────────────────────────
 
 KNOWN_HPARAM_PATTERNS = {
     "latency":      r"latency[_-](\d+)ms",
@@ -78,7 +70,6 @@ def _read_reward_from_path(variant_path: str,
     """
     path = Path(variant_path)
 
-    # Check for evaluations.npz inside variant folder
     for npz in path.rglob("*.npz"):
         try:
             data = np.load(npz, allow_pickle=False)
@@ -87,7 +78,6 @@ def _read_reward_from_path(variant_path: str,
         except:
             pass
 
-    # Check for CSV with reward column
     for csv in path.rglob("*.csv"):
         try:
             import pandas as pd
@@ -113,10 +103,6 @@ def _get_baseline_reward(project_root: str) -> Optional[float]:
     return None
 
 
-# ─────────────────────────────────────────────────────────
-# Core — scan experiment variants and build sensitivity map
-# ─────────────────────────────────────────────────────────
-
 def build_hyperparam_map(project_root: str,
                           experiment_dirs: List[str]) -> List[SensitivityResult]:
     """
@@ -128,7 +114,6 @@ def build_hyperparam_map(project_root: str,
     root     = Path(project_root)
     variants = []
 
-    # Scan archived_models and any experiment dirs
     scan_dirs = [root / "archived_models"]
     for d in experiment_dirs:
         p = root / d
@@ -155,10 +140,8 @@ def build_hyperparam_map(project_root: str,
     if not variants:
         return []
 
-    # Add baseline as reference
     baseline_reward = _get_baseline_reward(project_root)
 
-    # Group variants by hyperparameter
     param_groups: Dict[str, List[Tuple]] = {}
     for v in variants:
         for param, value in v.hparams.items():
@@ -166,10 +149,8 @@ def build_hyperparam_map(project_root: str,
                 param_groups[param] = []
             param_groups[param].append((value, v.mean_reward, v.name))
 
-    # Calculate sensitivity per param
     results = []
     for param, entries in param_groups.items():
-        # Filter entries that have reward data
         with_rewards = [(val, rew, name)
                         for val, rew, name in entries
                         if rew is not None]
@@ -190,13 +171,11 @@ def build_hyperparam_map(project_root: str,
             ))
             continue
 
-        # Sort by reward
         sorted_entries = sorted(with_rewards, key=lambda x: x[1], reverse=True)
         best_val,  best_rew,  best_name  = sorted_entries[0]
         worst_val, worst_rew, worst_name = sorted_entries[-1]
         delta = best_rew - worst_rew
 
-        # Classify sensitivity
         if delta > 1.0:
             sensitivity = "HIGH"
         elif delta > 0.3:
@@ -204,7 +183,6 @@ def build_hyperparam_map(project_root: str,
         else:
             sensitivity = "LOW"
 
-        # Build insight
         values_seen = list(set(e[0] for e in entries))
 
         if param == "latency":
@@ -241,10 +219,6 @@ def build_hyperparam_map(project_root: str,
 
     return results
 
-
-# ─────────────────────────────────────────────────────────
-# Print
-# ─────────────────────────────────────────────────────────
 
 def print_hyperparam_map(results: List[SensitivityResult]) -> None:
     print("\n" + "="*60)
@@ -290,10 +264,6 @@ def _sensitivity_bar(sensitivity: str) -> str:
     }
     return bars.get(sensitivity, "[?]")
 
-
-# ─────────────────────────────────────────────────────────
-# Save
-# ─────────────────────────────────────────────────────────
 
 def save_hyperparam_map(results: List[SensitivityResult],
                          project_root: str) -> None:

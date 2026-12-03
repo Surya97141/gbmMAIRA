@@ -15,10 +15,6 @@ from typing import List, Optional
 MEMORY_PATH = Path(__file__).parent / ".memory.json"
 
 
-# ─────────────────────────────────────────────
-# Data structures
-# ─────────────────────────────────────────────
-
 def _empty_memory() -> dict:
     return {
         "project_root":   "",
@@ -43,10 +39,6 @@ def save_memory(memory: dict) -> None:
         json.dump(memory, f, indent=2)
 
 
-# ─────────────────────────────────────────────
-# Recording suggestions
-# ─────────────────────────────────────────────
-
 def record_suggestions(gaps: List[str], approved: List[str],
                         project_root: str) -> None:
     """Called after approval gate — record what was approved."""
@@ -57,7 +49,6 @@ def record_suggestions(gaps: List[str], approved: List[str],
         memory["created_at"]   = datetime.now().isoformat()
 
     for gap in gaps:
-        # Check if already recorded
         existing = [s for s in memory["suggestions"] if s["gap"] == gap]
         if existing:
             continue
@@ -74,10 +65,6 @@ def record_suggestions(gaps: List[str], approved: List[str],
     save_memory(memory)
 
 
-# ─────────────────────────────────────────────
-# Measuring outcomes
-# ─────────────────────────────────────────────
-
 def _find_result_file(gap: str, project_root: str) -> Optional[str]:
     """Look for a CSV result file that matches this gap."""
     import re
@@ -85,7 +72,6 @@ def _find_result_file(gap: str, project_root: str) -> Optional[str]:
     if not metrics_dir.exists():
         return None
 
-    # Build keywords from gap name
     keywords = []
     for word in gap.lower().replace("—", " ").replace("-", " ").split():
         if len(word) > 3:
@@ -107,11 +93,9 @@ def _read_mean_reward(csv_path: str) -> Optional[float]:
         df = pd.read_csv(csv_path)
         if df.empty:
             return None
-        # Try common column names
         for col in ['mean_reward', 'reward', 'mean_ep_reward', 'eval_reward']:
             if col in df.columns:
                 return float(df[col].iloc[-1])
-        # Try last numeric column
         numeric = df.select_dtypes(include='number')
         if not numeric.empty:
             return float(numeric.iloc[-1, -1])
@@ -157,7 +141,6 @@ def measure_outcomes(project_root: str) -> List[dict]:
         if mean_reward is None:
             continue
 
-        # Measure delta against baseline
         delta = None
         if baseline is not None:
             delta = round(mean_reward - baseline, 4)
@@ -184,10 +167,6 @@ def measure_outcomes(project_root: str) -> List[dict]:
     return updates
 
 
-# ─────────────────────────────────────────────
-# Run history
-# ─────────────────────────────────────────────
-
 def record_run(project_root: str, gaps_found: List[str],
                gaps_approved: List[str], provider: str) -> None:
     """Record each MAIRA scan run."""
@@ -201,10 +180,6 @@ def record_run(project_root: str, gaps_found: List[str],
     })
     save_memory(memory)
 
-
-# ─────────────────────────────────────────────
-# Memory-aware gap ranking
-# ─────────────────────────────────────────────
 
 def rank_gaps_by_history(gaps: List[str]) -> List[str]:
     """
@@ -225,10 +200,6 @@ def rank_gaps_by_history(gaps: List[str]) -> List[str]:
 
     return sorted(gaps, key=rank)
 
-
-# ─────────────────────────────────────────────
-# Print memory report
-# ─────────────────────────────────────────────
 
 def print_memory_report() -> None:
     memory = load_memory()

@@ -1,5 +1,4 @@
-# Local CLI (maira/) runtime dependencies. Keep in sync with
-# [project].dependencies in pyproject.toml.
+# Local CLI (maira/) runtime dependencies; keep in sync with pyproject.toml.
 # The hosted analyzer uses requirements-hosted.txt instead.
 click
 numpy

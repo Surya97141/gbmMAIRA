@@ -12,9 +12,8 @@ from typing import Any
 
 from .extract import Evidence, tokens_of
 
-# Top-level packages only. ``trl`` is deliberately absent: it is an LLM
-# fine-tuning library (SFT/DPO/RLHF), and importing it says nothing about the
-# project being a reinforcement-learning experiment.
+# Top-level packages only. ``trl`` is deliberately absent: it is LLM fine-tuning
+# (SFT/DPO/RLHF), not evidence of a reinforcement-learning experiment.
 RL_LIBS = {"gym", "gymnasium", "stable_baselines3", "sb3_contrib", "tianshou",
            "pettingzoo", "dm_control", "rl_games", "cleanrl"}
 RL_DEPS = {"gym", "gymnasium", "stable-baselines3", "sb3-contrib", "tianshou",

@@ -31,8 +31,6 @@ def _peak(fn):
         tracemalloc.stop()
 
 
-# ── Python ─────────────────────────────────────────────────────────────
-
 def test_large_python_not_ast_parsed():
     src = "import torch\nfrom sklearn.metrics import f1_score\n" + "x = [1, 2, 3]\n" * 150_000
     assert len(src) > 2_000_000
@@ -46,8 +44,6 @@ def test_small_python_still_parsed():
     facts = analyze_python("s.py", "import numpy\nnp.random.seed(0)\n", L.max_python_parse_bytes)
     assert facts.parsed and facts.seed_lines == [2]
 
-
-# ── NPZ ────────────────────────────────────────────────────────────────
 
 def _npz_with_header(name: str, shape: tuple[int, ...], payload: bytes = b"") -> bytes:
     header = {"descr": "<f8", "fortran_order": False, "shape": shape}
@@ -76,8 +72,6 @@ def test_npz_valid_metrics_still_read():
     rf = parse_npz("r.npz", buf.getvalue(), L)
     assert {o.kind: o.value for o in rf.observations} == {"max": 0.7, "min": 0.5, "last": 0.6}
 
-
-# ── JSON ───────────────────────────────────────────────────────────────
 
 @pytest.mark.parametrize("doc", [
     b'{"accuracy": 1' + b"0" * 400 + b"}",                       # float overflow
@@ -120,8 +114,6 @@ def test_one_bad_file_does_not_fail_scan(tmp_path, monkeypatch):
     assert [r.error for r in ev.result_files] == ["could not be parsed (ValueError)"]
     assert ev.code and "sklearn" in ev.code[0].imports
 
-
-# ── Archives ───────────────────────────────────────────────────────────
 
 def _hdr(name: str, size: int, typeflag: bytes = b"0", size_field: bytes | None = None,
          bad_checksum: bool = False) -> bytes:

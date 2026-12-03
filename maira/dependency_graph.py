@@ -12,10 +12,6 @@ from dataclasses import dataclass, field
 from typing import List, Optional
 
 
-# ─────────────────────────────────────────────────────────
-# Data structures
-# ─────────────────────────────────────────────────────────
-
 @dataclass
 class ExperimentNode:
     gap:            str
@@ -25,13 +21,8 @@ class ExperimentNode:
     block_reasons:  List[str] = field(default_factory=list)
 
 
-# ─────────────────────────────────────────────────────────
-# Precondition rules — what each experiment type needs
-# ─────────────────────────────────────────────────────────
-
 PRECONDITION_RULES = [
 
-    # ── Latency experiments ──────────────────────────────
     {
         "match":        ["latency"],
         "needs": [
@@ -48,7 +39,6 @@ PRECONDITION_RULES = [
         ]
     },
 
-    # ── Algorithm benchmarking (TD3 vs PPO etc) ──────────
     {
         "match":        ["benchmark", "td3", "sac", "ddpg", "maddpg"],
         "needs": [
@@ -70,7 +60,6 @@ PRECONDITION_RULES = [
         ]
     },
 
-    # ── Ensemble experiments ─────────────────────────────
     {
         "match":        ["ensemble"],
         "needs": [
@@ -82,7 +71,6 @@ PRECONDITION_RULES = [
         ]
     },
 
-    # ── Hyperparameter search ────────────────────────────
     {
         "match":        ["lr", "learning_rate", "batch", "gamma", "entropy"],
         "needs": [
@@ -94,7 +82,6 @@ PRECONDITION_RULES = [
         ]
     },
 
-    # ── Upper bound / stress tests ───────────────────────
     {
         "match":        ["200ms", "upper", "stress", "extreme"],
         "needs": [
@@ -107,10 +94,6 @@ PRECONDITION_RULES = [
     },
 ]
 
-
-# ─────────────────────────────────────────────────────────
-# Checkers — inspect the actual project
-# ─────────────────────────────────────────────────────────
 
 def _check_baseline_exists(project_root: str) -> bool:
     """Does a baseline model or result file exist?"""
@@ -196,10 +179,6 @@ CHECKER_MAP = {
 }
 
 
-# ─────────────────────────────────────────────────────────
-# Core — build the dependency graph
-# ─────────────────────────────────────────────────────────
-
 def build_dependency_graph(gaps: List[str],
                             project_root: str) -> List[ExperimentNode]:
     """
@@ -213,12 +192,10 @@ def build_dependency_graph(gaps: List[str],
         gap_lower      = gap.lower()
         applicable     = []
 
-        # Find which rules apply to this gap
         for rule in PRECONDITION_RULES:
             if any(kw in gap_lower for kw in rule["match"]):
                 applicable.extend(rule["needs"])
 
-        # Run each check
         for precondition in applicable:
             check = precondition["check"]
 
@@ -240,10 +217,6 @@ def build_dependency_graph(gaps: List[str],
 
     return nodes
 
-
-# ─────────────────────────────────────────────────────────
-# Print
-# ─────────────────────────────────────────────────────────
 
 def print_dependency_graph(nodes: List[ExperimentNode]) -> None:
     print("\n" + "="*60)
@@ -276,10 +249,6 @@ def get_blocked_gaps(nodes: List[ExperimentNode]) -> List[str]:
     """Return gaps that are blocked with their reasons."""
     return [(n.gap, n.block_reasons) for n in nodes if n.status == "blocked"]
 
-
-# ─────────────────────────────────────────────────────────
-# Save
-# ─────────────────────────────────────────────────────────
 
 def save_dependency_graph(nodes: List[ExperimentNode],
                            project_root: str) -> None:

@@ -90,8 +90,7 @@ async function pollLoop(id) {
   showStatus("Timed out waiting for the analysis.", true);
 }
 
-// The report on screen and the user's notes/next-step states for it. Lives
-// only in this page; the workspace file is the way to keep it.
+// The report on screen plus the user's notes and step ticks; kept only in this page.
 // origin: "analysis" (just produced by this server) or "restored" (from a file).
 let session = null;
 
@@ -142,7 +141,6 @@ function renderReport(rep, origin = "analysis") {
   ]));
   if (rep.truncated) root.appendChild(el("p", { cls: "error", text: "Report truncated to fit the output size limit." }));
 
-  // Project type
   const pt = rep.project_type;
   const ptCard = el("div", { cls: "card" });
   ptCard.appendChild(el("h2", { text: "Observed: project type" }));
@@ -158,7 +156,6 @@ function renderReport(rep, origin = "analysis") {
   ptCard.appendChild(sourceNote("maira_hosted/classify.py"));
   root.appendChild(ptCard);
 
-  // Observed results
   const res = el("div", { cls: "card" });
   res.appendChild(el("h2", { text: "Observed: experiments and metrics" }));
   if (!rep.observed.result_files.length) res.appendChild(el("p", { text: "Not found: no result files with parseable metrics." }));
@@ -190,7 +187,6 @@ function renderReport(rep, origin = "analysis") {
   res.appendChild(sourceNote("maira_hosted/extract.py"));
   root.appendChild(res);
 
-  // Reproducibility
   const rc = el("div", { cls: "card" });
   rc.appendChild(el("h2", { text: "Observed: reproducibility checks" }));
   for (const c of rep.reproducibility) {
@@ -202,7 +198,6 @@ function renderReport(rep, origin = "analysis") {
   rc.appendChild(sourceNote("maira_hosted/checks.py"));
   root.appendChild(rc);
 
-  // Gaps + next steps
   const gc = el("div", { cls: "card" });
   gc.appendChild(el("h2", { text: "Evidence-based gaps" }));
   if (!rep.gaps.length) gc.appendChild(el("p", { text: "No gaps identified from the available evidence." }));
@@ -223,7 +218,6 @@ function renderReport(rep, origin = "analysis") {
   gc.appendChild(sourceNote("maira_hosted/checks.py"));
   root.appendChild(gc);
 
-  // Skipped
   const sk = rep.skipped;
   const skc = el("div", { cls: "card" });
   skc.appendChild(el("h2", { text: "Not analyzed" }));
@@ -242,7 +236,6 @@ function renderReport(rep, origin = "analysis") {
   skc.appendChild(sourceNote("maira_hosted/fetcher.py and maira_hosted/analyze.py"));
   root.appendChild(skc);
 
-  // AI
   const ai = rep.ai;
   const aic = el("div", { cls: "card ai" });
   aic.appendChild(el("h2", { text: "AI hypotheses (unverified)" }));

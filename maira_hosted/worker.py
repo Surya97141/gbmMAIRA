@@ -203,7 +203,7 @@ def _error_for_exit(exitcode: int | None) -> MairaError:
     return ResourceLimit("The scan worker stopped unexpectedly and was discarded.")
 
 
-# ── default task, executed inside the worker process ───────────────────
+# Default task, executed inside the worker process.
 
 def scan_task(task: dict[str, Any], progress: Progress) -> dict[str, Any]:
     from .ai import provider_from_env

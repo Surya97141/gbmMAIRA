@@ -32,10 +32,6 @@ from memory            import (record_run, record_suggestions,
                                 print_memory_report)
 
 
-
-# Public API
-
-
 def scan(path: str):
     """
     Scan an ML project folder.
@@ -59,7 +55,6 @@ def scan(path: str):
     if ready_gaps:
         schema.experiment_gap = ready_gaps
 
-    # Attach useful attributes for API users
     schema.gaps          = schema.experiment_gap
     schema.scan          = project_scan
     schema.parsed        = parsed
@@ -120,7 +115,6 @@ def generate(scan_result, gaps: list = None, approve: bool = True,
     model       = model       or config.get("model",       "llama-3.3-70b-versatile")
     ollama_host = ollama_host or config.get("ollama_host", "http://localhost:11434")
 
-    # Override gaps if specified
     if gaps:
         scan_result.experiment_gap = gaps
 

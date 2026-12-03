@@ -155,7 +155,15 @@ uvicorn maira_hosted.app:create_app --factory --no-proxy-headers --host 127.0.0.
 ```bash
 docker build -f Dockerfile.hosted -t maira-hosted .                                # no AI
 docker build -f Dockerfile.hosted --build-arg MAIRA_AI_SDK=anthropic -t maira-hosted .
+
+# Example run (see the isolation checklist below)
+docker run --read-only --tmpfs /tmp:size=256m --cap-drop ALL \
+  --security-opt no-new-privileges --pids-limit 128 --memory 2560m --cpus 2 \
+  -p 8000:8000 --env-file maira.env maira-hosted
 ```
+
+`--memory` must cover the web process (~150 MiB) plus `MAIRA_MAX_CONCURRENT_JOBS ×
+MAIRA_WORKER_MEMORY_MB` of address space; actual RSS is normally far lower.
 
 `MAIRA_AI_SDK` must match `MAIRA_AI_PROVIDER`. If they differ, the server logs
 "AI configured but unavailable" and the UI reports AI unavailable. It never offers

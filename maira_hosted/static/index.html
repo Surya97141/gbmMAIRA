@@ -72,7 +72,36 @@
     <button id="cancel" type="button" class="secondary" hidden>Cancel analysis</button>
   </form>
 
+  <section class="card restore" aria-labelledby="restore-h">
+    <h2 id="restore-h">Or restore a saved analysis</h2>
+    <p>Open a workspace file you downloaded from this page earlier to see that report again
+      with your notes and checked-off next steps.</p>
+    <ul>
+      <li>The file is read in your browser only. Nothing is uploaded and no analysis runs.</li>
+      <li>A restored report shows the repository as it was at the saved commit. It does
+        <strong>not</strong> re-check the repository, so the project may have changed since.</li>
+    </ul>
+    <label for="ws-file">Workspace file (.json, up to 2 MiB)</label>
+    <input id="ws-file" type="file" accept="application/json,.json">
+  </section>
+
   <section id="status" hidden aria-live="polite"></section>
+
+  <section id="workspace" class="card workspace" hidden aria-labelledby="ws-h">
+    <h2 id="ws-h">Workspace</h2>
+    <p id="ws-origin"></p>
+    <label for="ws-notes">Your notes</label>
+    <textarea id="ws-notes" rows="5" maxlength="20000"
+              placeholder="Notes are kept only in this page until you download the workspace."></textarea>
+    <p class="muted">Tick suggested next steps in the report below as you complete them. Nothing here
+      is saved automatically or sent to the server: download the workspace to keep your notes and
+      progress. The file contains the report, its repository URL, commit and analysis time, your
+      notes and the next-step states. It does not contain API keys, server settings or repository
+      files.</p>
+    <button id="ws-download" type="button">Download workspace (.json)</button>
+    <button id="ws-reanalyze" type="button" class="secondary" hidden>Analyze this repository again…</button>
+  </section>
+
   <section id="report" hidden></section>
 
   <footer class="muted">
@@ -83,6 +112,7 @@
     · Tests: <a href="https://github.com/Surya97141/gbmMAIRA/tree/main/tests/hosted" rel="noopener noreferrer">tests/hosted/</a>
   </footer>
 </main>
+<script src="/static/workspace.js"></script>
 <script src="/static/app.js"></script>
 </body>
 </html>

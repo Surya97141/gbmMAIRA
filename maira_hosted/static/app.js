@@ -70,7 +70,10 @@ let currentJob = null;
 async function poll(id) {
   currentJob = id;
   $("cancel").hidden = false;
-  try { await pollLoop(id); } finally { currentJob = null; $("cancel").hidden = true; }
+  $("ws-file").disabled = true;
+  try { await pollLoop(id); } finally {
+    currentJob = null; $("cancel").hidden = true; $("ws-file").disabled = false;
+  }
 }
 
 async function pollLoop(id) {
@@ -78,7 +81,7 @@ async function pollLoop(id) {
     const r = await fetch(`/api/jobs/${encodeURIComponent(id)}`);
     const job = await r.json();
     if (!r.ok) { showStatus(job.error?.message || "Job not found.", true); return; }
-    if (job.status === "done") { $("status").hidden = true; renderReport(job.report); return; }
+    if (job.status === "done") { $("status").hidden = true; openSession(job.report, "analysis"); return; }
     if (job.status === "failed") { showStatus(`Analysis failed: ${job.error?.message}`, true); return; }
     if (job.status === "cancelled") { showStatus("Analysis cancelled.", true); return; }
     showStatus(`Status: ${job.status} — ${job.stage}…`);
@@ -87,12 +90,42 @@ async function pollLoop(id) {
   showStatus("Timed out waiting for the analysis.", true);
 }
 
-function renderReport(rep) {
+// The report on screen and the user's notes/next-step states for it. Lives
+// only in this page; the workspace file is the way to keep it.
+// origin: "analysis" (just produced by this server) or "restored" (from a file).
+let session = null;
+
+function clearSession() {
+  session = null;
+  $("report").hidden = true;
+  $("workspace").hidden = true;
+}
+
+function openSession(report, origin, ws = null) {
+  session = { report, origin, exportedAt: ws ? ws.exported_at : null,
+              done: ws ? ws.next_steps.map((s) => s.done) : report.next_steps.map(() => false) };
+  $("ws-notes").value = ws ? ws.notes : "";
+  const repo = report.repository;
+  const panel = $("workspace");
+  panel.className = origin === "restored" ? "card workspace restored" : "card workspace";
+  $("ws-origin").textContent = origin === "restored"
+    ? `Restored from a saved workspace file exported ${ws.exported_at}. This is the saved report for ` +
+      `commit ${repo.commit_sha}, analyzed ${repo.analyzed_at}. It was not re-checked: no new analysis ` +
+      `ran and the repository may have changed since. To check the repository as it is now, use ` +
+      `\u201cAnalyze this repository again\u201d, which fills in the form so you can start a new analysis on the server.`
+    : `New analysis of commit ${repo.commit_sha}, completed ${repo.analyzed_at}.`;
+  $("ws-reanalyze").hidden = origin !== "restored" || aiConfig?.scanning_available === false;
+  renderReport(report, origin);
+  panel.hidden = false;
+}
+
+function renderReport(rep, origin = "analysis") {
   const root = $("report");
   root.hidden = false;
   root.replaceChildren();
   const repo = rep.repository;
-  root.appendChild(el("h2", { text: `Report: ${repo.owner}/${repo.name}` }));
+  root.appendChild(el("h2", { text: (origin === "restored" ? "Saved report (restored, not re-checked): "
+    : "Report: ") + `${repo.owner}/${repo.name}` }));
   root.appendChild(el("p", { cls: "muted",
     text: `Commit ${repo.commit_sha} (${repo.ref_resolved}) · ${rep.inventory.file_count} files · analyzed ${repo.analyzed_at}` }));
   root.appendChild(el("p", { cls: "muted", text: rep.scope_notice }));
@@ -175,8 +208,17 @@ function renderReport(rep) {
   if (!rep.gaps.length) gc.appendChild(el("p", { text: "No gaps identified from the available evidence." }));
   for (const g of rep.gaps) { gc.appendChild(el("p", { text: g.statement })); gc.appendChild(evidenceList(g.evidence)); }
   gc.appendChild(el("h2", { text: "Suggested next steps (rule-based)" }));
-  const ol = el("ol");
-  for (const s of rep.next_steps) ol.appendChild(el("li", { text: s.text }));
+  const ol = el("ol", { cls: "steps-done" });
+  rep.next_steps.forEach((s, i) => {
+    const box = el("input");
+    box.type = "checkbox";
+    box.id = `step-${i}`;
+    box.checked = Boolean(session?.done[i]);
+    box.addEventListener("change", () => { if (session) session.done[i] = box.checked; });
+    const label = el("label", { text: s.text });
+    label.htmlFor = box.id;
+    ol.appendChild(el("li", {}, [box, label]));
+  });
   gc.appendChild(ol);
   gc.appendChild(sourceNote("maira_hosted/checks.py"));
   root.appendChild(gc);
@@ -219,7 +261,7 @@ $("job-form").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const btn = $("submit");
   btn.disabled = true;
-  $("report").hidden = true;
+  clearSession();
   try {
     const body = { url: $("url").value.trim(), ref: $("ref").value.trim() || null,
                    ai_consent: Boolean(aiConfig?.ai_available && $("consent").checked) };
@@ -242,6 +284,68 @@ $("job-form").addEventListener("submit", async (ev) => {
 $("cancel").addEventListener("click", async () => {
   if (!currentJob) return;
   try { await fetch(`/api/jobs/${encodeURIComponent(currentJob)}`, { method: "DELETE" }); } catch {}
+});
+
+$("ws-download").addEventListener("click", () => {
+  if (!session) return;
+  const W = window.MairaWorkspace;
+  let text, ws;
+  try {
+    ws = W.buildWorkspace(session.report, $("ws-notes").value, session.done);
+    text = W.serializeWorkspace(ws);
+  } catch (e) {
+    showStatus(e instanceof W.WorkspaceError ? e.message : "Could not build the workspace file.", true);
+    return;
+  }
+  const url = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+  const a = el("a");
+  a.href = url;
+  a.download = W.workspaceFilename(ws);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+});
+
+// Restoring reads the file locally and renders it; it never calls the job API.
+$("ws-file").addEventListener("change", async (ev) => {
+  const input = ev.target;
+  const file = input.files && input.files[0];
+  input.value = "";
+  if (!file || currentJob) return;
+  const W = window.MairaWorkspace;
+  // A rejected file must not discard the report, notes or ticks already on screen.
+  const kept = () => (session ? " The report already on screen was kept." : "");
+  let ws;
+  try {
+    if (file.size > W.MAX_WORKSPACE_BYTES) throw new W.WorkspaceError("The file is larger than the 2 MiB limit for workspace files.");
+    ws = W.parseWorkspace(await file.text());
+  } catch (e) {
+    showStatus("Could not restore workspace: " +
+      (e instanceof W.WorkspaceError ? e.message : "the file could not be read.") + kept(), true);
+    return;
+  }
+  const prev = session && { report: session.report, origin: session.origin,
+    ws: { notes: $("ws-notes").value, exported_at: session.exportedAt,
+          next_steps: session.done.map((done) => ({ done })) } };
+  try {
+    openSession(ws.report, "restored", ws);
+    $("status").hidden = true;
+  } catch {
+    clearSession();
+    if (prev) openSession(prev.report, prev.origin, prev.ws);
+    showStatus("Could not restore workspace: the report in this file could not be displayed." + kept(), true);
+  }
+});
+
+$("ws-reanalyze").addEventListener("click", () => {
+  if (!session) return;
+  const repo = session.report.repository;
+  $("url").value = repo.url;
+  $("ref").value = typeof repo.ref_requested === "string" ? repo.ref_requested : "";
+  showStatus("The form now holds this repository. Review the AI consent choice and select " +
+    "\u201cAnalyze repository\u201d to run a new analysis on the server.");
+  $("url").focus();
 });
 
 loadConfig();

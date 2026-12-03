@@ -94,6 +94,41 @@ the evidence (see `maira_hosted/ai.py`).
 
 ---
 
+## Saving and restoring a hosted analysis (workspace files)
+
+The hosted analyzer keeps nothing for you between visits. To come back to a report, save
+it as a **workspace file**:
+
+1. After an analysis finishes, write notes in the **Workspace** panel and tick suggested
+   next steps as you complete them.
+2. Select **Download workspace (.json)**. The file holds the report exactly as the server
+   returned it, the repository URL, the resolved ref and commit SHA, the analysis time,
+   the report schema version, your notes and the next-step states. Its format is
+   versioned (`"format": "maira-workspace"`, `"format_version": 1`).
+3. Later, choose the file under **Or restore a saved analysis**. The page reads it in the
+   browser and shows the saved report, notes and ticked steps.
+
+Restoring is not a new analysis. It sends nothing to the server, starts no job, and does
+not check the repository again, so the project may have changed since the saved commit.
+The restored report is labelled as saved and not re-checked. To check the repository as it
+is now, use **Analyze this repository again…**. It fills in the form, and you submit a new
+analysis yourself, with the usual AI consent choice.
+
+Limits:
+- Nothing is saved automatically. Notes and ticks exist only in the open page until you
+  download the workspace, and there is no syncing between devices or browsers.
+- Files over 2 MiB, files that aren't valid JSON, unknown format or report schema
+  versions, and files with missing or inconsistent required fields are rejected with
+  an error. Imported content is shown as plain text only.
+- A workspace file contains no API keys, server settings or repository files. It does
+  contain the report's evidence: file paths, metric values and any AI hypotheses you
+  consented to. Treat it like the report itself when you share it.
+- Workspace files are not signed, so a restored file shows only what the file says. The
+  page cannot confirm that the server produced it.
+- Restoring does not continue or re-run any analysis, experiment or AI request.
+
+---
+
 ## For reviewers: where to find the evidence
 
 ```bash
@@ -112,6 +147,7 @@ Without `pandas`, the two CLI tests that need it are skipped and the rest still 
 | Project type comes with cited signals; uncertain types fall back to limited mode | `maira_hosted/classify.py`, `checks.py` | `tests/hosted/test_classify_and_report.py` |
 | AI output is consented, grounded and kept separate | `maira_hosted/ai.py` | `tests/hosted/test_ai_grounding.py`, `test_ai_enforcement.py` |
 | Each scan runs in a resource-limited process; per-client rate limits | `maira_hosted/worker.py`, `jobs.py` | `tests/hosted/test_isolation.py`, `test_rate_limits.py` |
+| Workspace export/import is validated, rendered as text and never calls the job API | `maira_hosted/static/workspace.js`, `static/app.js` | `tests/hosted/test_workspace.py` (needs `node`) |
 | Deployment guide matches the code's settings | `docs/HOSTED.md`, `Dockerfile.hosted` | `tests/hosted/test_deployment_docs.py` |
 
 The hosted architecture, isolation model, environment variables and production

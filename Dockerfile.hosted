@@ -18,6 +18,10 @@ COPY maira_hosted/ ./maira_hosted/
 RUN useradd --system --uid 10001 --no-create-home maira
 USER 10001
 EXPOSE 8000
+# /healthz is exempt from the request rate limit. Each probe adds an access-log line
+# from 127.0.0.1. Platforms with their own health checks can probe /healthz instead.
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+  CMD ["python", "-c", "import sys, urllib.request; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=4).status != 200)"]
 # --no-proxy-headers: uvicorn must not rewrite the client address. The app
 # honours X-Forwarded-For only from MAIRA_TRUSTED_PROXIES (docs/HOSTED.md).
 CMD ["uvicorn", "maira_hosted.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", \

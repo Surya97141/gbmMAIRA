@@ -27,7 +27,9 @@ import errno
 import importlib
 import multiprocessing as mp
 import os
+import shutil
 import sys
+import tempfile
 import threading
 import time
 from collections.abc import Callable
@@ -138,6 +140,21 @@ class IsolatedRunner:
 
     def run(self, task: dict[str, Any], progress: Progress,
             cancel: threading.Event) -> dict[str, Any]:
+        # A killed worker (cancel, wall-time, CPU or memory limit) never runs its own
+        # cleanup, so the supervisor owns a per-job scratch directory and always
+        # removes it once the worker process is gone.
+        job_dir = None
+        if task.get("work_dir"):
+            job_dir = tempfile.mkdtemp(prefix="maira-job-", dir=task["work_dir"])
+            task = {**task, "work_dir": job_dir}
+        try:
+            return self._run_process(task, progress, cancel)
+        finally:
+            if job_dir is not None:
+                shutil.rmtree(job_dir, ignore_errors=True)
+
+    def _run_process(self, task: dict[str, Any], progress: Progress,
+                     cancel: threading.Event) -> dict[str, Any]:
         ctx = mp.get_context("spawn")
         parent_conn, child_conn = ctx.Pipe(duplex=False)
         proc = ctx.Process(target=_child_main, name="maira-scan",

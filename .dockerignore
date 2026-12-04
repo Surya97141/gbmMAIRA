@@ -1,0 +1,9 @@
+# Allowlist: the build context holds only what Dockerfile.hosted copies, so local
+# env files, keys, virtualenvs, .git and test data never reach the builder.
+*
+!requirements-hosted.txt
+!requirements-ai-anthropic.txt
+!requirements-ai-groq.txt
+!maira_hosted/
+**/__pycache__
+**/*.py[cod]

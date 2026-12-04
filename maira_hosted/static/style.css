@@ -32,7 +32,7 @@ ul.ev { margin:4px 0; padding-left:18px; }
 .src { color:var(--muted); font-size:12px; margin:12px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
 a { color:inherit; }
 footer { margin-top:32px; font-size:13px; }
-.restore ul { padding-left:18px; margin:6px 0; }
+.restore ul, .privacy ul { padding-left:18px; margin:6px 0; }
 .workspace { border-left:3px solid var(--ok); } #ws-origin { overflow-wrap:anywhere; } .workspace.restored { border-left-color:var(--warn); }
 textarea { resize:vertical; }
 ol.steps-done li label { display:inline; font-weight:400; margin:0; }

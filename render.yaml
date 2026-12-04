@@ -1,0 +1,30 @@
+# Render Blueprint for the $0 public demo of the full hosted analyzer.
+# Nothing is created until the repository owner applies this file in their Render
+# account. Setup, limits and trade-offs: docs/DEMO_HOSTING.md.
+#
+# `plan: free` must stay explicit: Render's default plan for a new web service is a
+# paid one (tests/hosted/test_site.py enforces this).
+services:
+  - type: web
+    runtime: docker
+    name: maira-demo
+    plan: free
+    dockerfilePath: ./Dockerfile.hosted
+    dockerContext: .
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      # Dockerfile.hosted binds uvicorn to 8000; PORT tells Render which port to route to.
+      - key: PORT
+        value: "8000"
+      # The free plan has 0.1 CPU. One scan at a time finishes faster than two that
+      # share the CPU and stays well inside the 150 s hard time limit.
+      - key: MAIRA_MAX_CONCURRENT_JOBS
+        value: "1"
+      # Render does not document how its proxy sets X-Forwarded-For, so it is not
+      # trusted (MAIRA_TRUSTED_PROXIES stays unset) and visitors probably share the
+      # proxy's rate-limit buckets. 20 jobs/hour then acts as a site-wide cap
+      # instead of the per-visitor default of 5. Remove to restore the default.
+      - key: MAIRA_JOBS_PER_CLIENT_PER_HOUR
+        value: "20"
+      # AI stays off: no MAIRA_AI_PROVIDER and no API keys, and the image installs no AI SDK.

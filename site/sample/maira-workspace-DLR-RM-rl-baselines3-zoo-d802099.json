@@ -1,0 +1,1600 @@
+{
+  "format": "maira-workspace",
+  "format_version": 1,
+  "exported_at": "2026-12-04T10:23:07.000Z",
+  "repository": {
+    "url": "https://github.com/DLR-RM/rl-baselines3-zoo",
+    "ref_resolved": "master",
+    "commit_sha": "d802099afb5ad62f75a0336e922416316162c07c"
+  },
+  "analyzed_at": "2026-12-04T10:23:07+00:00",
+  "report_schema_version": "1",
+  "notes": "Sample workspace for the MAIRA landing page. Recorded from a real scan by a local MAIRA server; not a live result.",
+  "next_steps": [
+    {
+      "text": "Document the dataset source, version, preprocessing, and license.",
+      "done": false
+    },
+    {
+      "text": "Commit result files (metrics per run) so findings can be verified.",
+      "done": false
+    },
+    {
+      "text": "Report final metrics on a held-out test split, separate from model selection.",
+      "done": false
+    }
+  ],
+  "report": {
+    "schema_version": "1",
+    "repository": {
+      "url": "https://github.com/DLR-RM/rl-baselines3-zoo",
+      "owner": "DLR-RM",
+      "name": "rl-baselines3-zoo",
+      "ref_requested": null,
+      "ref_resolved": "master",
+      "commit_sha": "d802099afb5ad62f75a0336e922416316162c07c",
+      "analyzed_at": "2026-12-04T10:23:07+00:00"
+    },
+    "scope_notice": "Static analysis only. No repository code was executed, no dependencies were installed, no notebooks were run, and no model files were deserialized. Statements under 'Observed' come from the cited files; 'not found' means MAIRA searched and found no evidence, not that the item does not exist.",
+    "inventory": {
+      "file_count": 314,
+      "code_files": [
+        "docs/conf.py",
+        "enjoy.py",
+        "hyperparams/python/ppo_config_example.py",
+        "rl_zoo3/__init__.py",
+        "rl_zoo3/_version.py",
+        "rl_zoo3/benchmark.py",
+        "rl_zoo3/callbacks.py",
+        "rl_zoo3/cli.py",
+        "rl_zoo3/enjoy.py",
+        "rl_zoo3/exp_manager.py",
+        "rl_zoo3/gym_patches.py",
+        "rl_zoo3/hyperparams_opt.py",
+        "rl_zoo3/import_envs.py",
+        "rl_zoo3/load_from_hub.py",
+        "rl_zoo3/plots/__init__.py",
+        "rl_zoo3/plots/all_plots.py",
+        "rl_zoo3/plots/plot_from_file.py",
+        "rl_zoo3/plots/plot_train.py",
+        "rl_zoo3/plots/score_normalization.py",
+        "rl_zoo3/push_to_hub.py",
+        "rl_zoo3/record_training.py",
+        "rl_zoo3/record_video.py",
+        "rl_zoo3/train.py",
+        "rl_zoo3/utils.py",
+        "rl_zoo3/wrappers.py",
+        "scripts/__init__.py",
+        "scripts/all_plots.py",
+        "scripts/create_cluster_jobs.py",
+        "scripts/create_mujoco_jobs.py",
+        "scripts/migrate_to_hub.py",
+        "scripts/parse_study.py",
+        "scripts/plot_from_file.py",
+        "scripts/plot_train.py",
+        "scripts/run_jobs.py",
+        "tests/dummy_env/setup.py",
+        "tests/dummy_env/test_env/__init__.py",
+        "tests/dummy_env/test_env/config.py",
+        "tests/dummy_env/test_env/test_env.py",
+        "tests/test_callbacks.py",
+        "tests/test_enjoy.py",
+        "tests/test_hyperparams_opt.py",
+        "tests/test_train.py",
+        "tests/test_wrappers.py",
+        "train.py"
+      ],
+      "result_files": [
+        "logs/benchmark/a2c-Acrobot-v1/0.monitor.csv",
+        "logs/benchmark/a2c-Ant-v3/0.monitor.csv",
+        "logs/benchmark/a2c-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/a2c-AsteroidsNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-BeamRiderNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/a2c-BipedalWalkerHardcore-v3/0.monitor.csv",
+        "logs/benchmark/a2c-BreakoutNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-CartPole-v1/0.monitor.csv",
+        "logs/benchmark/a2c-EnduroNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/a2c-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/a2c-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/a2c-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/a2c-Humanoid-v3/0.monitor.csv",
+        "logs/benchmark/a2c-LunarLander-v2/0.monitor.csv",
+        "logs/benchmark/a2c-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/a2c-MountainCar-v0/0.monitor.csv",
+        "logs/benchmark/a2c-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/a2c-MsPacmanNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/a2c-PongNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-QbertNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-ReacherBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/a2c-RoadRunnerNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-SeaquestNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-SpaceInvadersNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/a2c-Swimmer-v3/0.monitor.csv",
+        "logs/benchmark/a2c-Walker2DBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/a2c-Walker2d-v3/0.monitor.csv",
+        "logs/benchmark/ars-Acrobot-v1/0.monitor.csv",
+        "logs/benchmark/ars-Ant-v3/0.monitor.csv",
+        "logs/benchmark/ars-CartPole-v1/0.monitor.csv",
+        "logs/benchmark/ars-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/ars-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/ars-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/ars-MountainCar-v0/0.monitor.csv",
+        "logs/benchmark/ars-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/ars-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/ars-Swimmer-v3/0.monitor.csv",
+        "logs/benchmark/ars-Walker2d-v3/0.monitor.csv",
+        "logs/benchmark/ddpg-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ddpg-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/ddpg-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ddpg-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ddpg-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/ddpg-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/ddpg-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/ddpg-ReacherBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ddpg-Walker2DBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/dqn-Acrobot-v1/0.monitor.csv",
+        "logs/benchmark/dqn-AsteroidsNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-BeamRiderNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-BreakoutNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-CartPole-v1/0.monitor.csv",
+        "logs/benchmark/dqn-EnduroNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-LunarLander-v2/0.monitor.csv",
+        "logs/benchmark/dqn-MountainCar-v0/0.monitor.csv",
+        "logs/benchmark/dqn-MsPacmanNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-PongNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-QbertNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-RoadRunnerNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-SeaquestNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/dqn-SpaceInvadersNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/her-FetchPickAndPlace-v1/0.monitor.csv",
+        "logs/benchmark/her-FetchPush-v1/0.monitor.csv",
+        "logs/benchmark/her-FetchReach-v1/0.monitor.csv",
+        "logs/benchmark/her-FetchSlide-v1/0.monitor.csv",
+        "logs/benchmark/her-parking-v0/0.monitor.csv",
+        "logs/benchmark/ppo-Acrobot-v1/0.monitor.csv",
+        "logs/benchmark/ppo-Ant-v3/0.monitor.csv",
+        "logs/benchmark/ppo-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ppo-AsteroidsNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-BeamRiderNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/ppo-BipedalWalkerHardcore-v3/0.monitor.csv",
+        "logs/benchmark/ppo-BreakoutNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-CarRacing-v0/0.monitor.csv",
+        "logs/benchmark/ppo-CartPole-v1/0.monitor.csv",
+        "logs/benchmark/ppo-EnduroNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/ppo-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ppo-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/ppo-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ppo-LunarLander-v2/0.monitor.csv",
+        "logs/benchmark/ppo-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-DoorKey-5x5-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-Empty-Random-5x5-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-FourRooms-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-GoToDoor-5x5-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-KeyCorridorS3R1-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-LockedRoom-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-MultiRoom-N4-S5-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-ObstructedMaze-2Dlh-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-PutNear-6x6-N2-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-RedBlueDoors-6x6-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MiniGrid-Unlock-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MountainCar-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/ppo-MsPacmanNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/ppo-PongNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-QbertNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-ReacherBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ppo-RoadRunnerNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-SeaquestNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-SpaceInvadersNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/ppo-Swimmer-v3/0.monitor.csv",
+        "logs/benchmark/ppo-Walker2DBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/ppo-Walker2d-v3/0.monitor.csv",
+        "logs/benchmark/ppo_lstm-CarRacing-v0/0.monitor.csv",
+        "logs/benchmark/ppo_lstm-CartPoleNoVel-v1/0.monitor.csv",
+        "logs/benchmark/ppo_lstm-MountainCarContinuousNoVel-v0/0.monitor.csv",
+        "logs/benchmark/ppo_lstm-PendulumNoVel-v1/0.monitor.csv",
+        "logs/benchmark/qrdqn-Acrobot-v1/0.monitor.csv",
+        "logs/benchmark/qrdqn-AsteroidsNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-BeamRiderNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-BreakoutNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-CartPole-v1/0.monitor.csv",
+        "logs/benchmark/qrdqn-EnduroNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-LunarLander-v2/0.monitor.csv",
+        "logs/benchmark/qrdqn-MountainCar-v0/0.monitor.csv",
+        "logs/benchmark/qrdqn-MsPacmanNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-PongNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-QbertNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-RoadRunnerNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-SeaquestNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/qrdqn-SpaceInvadersNoFrameskip-v4/0.monitor.csv",
+        "logs/benchmark/sac-Ant-v3/0.monitor.csv",
+        "logs/benchmark/sac-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/sac-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/sac-BipedalWalkerHardcore-v3/0.monitor.csv",
+        "logs/benchmark/sac-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/sac-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/sac-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/sac-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/sac-Humanoid-v3/0.monitor.csv",
+        "logs/benchmark/sac-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/sac-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/sac-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/sac-ReacherBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/sac-Swimmer-v3/0.monitor.csv",
+        "logs/benchmark/sac-Walker2DBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/sac-Walker2d-v3/0.monitor.csv",
+        "logs/benchmark/td3-Ant-v3/0.monitor.csv",
+        "logs/benchmark/td3-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/td3-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/td3-BipedalWalkerHardcore-v3/0.monitor.csv",
+        "logs/benchmark/td3-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/td3-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/td3-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/td3-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/td3-Humanoid-v3/0.monitor.csv",
+        "logs/benchmark/td3-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/td3-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/td3-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/td3-ReacherBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/td3-Swimmer-v3/0.monitor.csv",
+        "logs/benchmark/td3-Walker2DBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/td3-Walker2d-v3/0.monitor.csv",
+        "logs/benchmark/tqc-Ant-v3/0.monitor.csv",
+        "logs/benchmark/tqc-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/tqc-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/tqc-BipedalWalkerHardcore-v3/0.monitor.csv",
+        "logs/benchmark/tqc-FetchPickAndPlace-v1/0.monitor.csv",
+        "logs/benchmark/tqc-FetchPush-v1/0.monitor.csv",
+        "logs/benchmark/tqc-FetchReach-v1/0.monitor.csv",
+        "logs/benchmark/tqc-FetchSlide-v1/0.monitor.csv",
+        "logs/benchmark/tqc-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/tqc-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/tqc-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/tqc-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/tqc-Humanoid-v3/0.monitor.csv",
+        "logs/benchmark/tqc-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/tqc-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/tqc-PandaPickAndPlace-v1/0.monitor.csv",
+        "logs/benchmark/tqc-PandaPush-v1/0.monitor.csv",
+        "logs/benchmark/tqc-PandaReach-v1/0.monitor.csv",
+        "logs/benchmark/tqc-PandaSlide-v1/0.monitor.csv",
+        "logs/benchmark/tqc-PandaStack-v1/0.monitor.csv",
+        "logs/benchmark/tqc-Pendulum-v1/0.monitor.csv",
+        "logs/benchmark/tqc-ReacherBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/tqc-Swimmer-v3/0.monitor.csv",
+        "logs/benchmark/tqc-Walker2DBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/tqc-Walker2d-v3/0.monitor.csv",
+        "logs/benchmark/tqc-parking-v0/0.monitor.csv",
+        "logs/benchmark/trpo-Acrobot-v1/0.monitor.csv",
+        "logs/benchmark/trpo-Ant-v3/0.monitor.csv",
+        "logs/benchmark/trpo-AntBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/trpo-BipedalWalker-v3/0.monitor.csv",
+        "logs/benchmark/trpo-CartPole-v1/0.monitor.csv",
+        "logs/benchmark/trpo-HalfCheetah-v3/0.monitor.csv",
+        "logs/benchmark/trpo-HalfCheetahBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/trpo-Hopper-v3/0.monitor.csv",
+        "logs/benchmark/trpo-HopperBulletEnv-v0/0.monitor.csv",
+        "logs/benchmark/trpo-LunarLander-v2/0.monitor.csv",
+        "logs/benchmark/trpo-LunarLanderContinuous-v2/0.monitor.csv",
+        "logs/benchmark/trpo-MountainCar-v0/0.monitor.csv",
+        "logs/benchmark/trpo-MountainCarContinuous-v0/0.monitor.csv",
+        "logs/benchmark/trpo-Pendulum-v1/0.monitor.csv"
+      ],
+      "model_artifacts_metadata_only": []
+    },
+    "skipped": {
+      "counts": {},
+      "symlinks_not_followed": [],
+      "git_lfs_pointers_not_fetched": [],
+      "submodules_not_followed": [
+        "rl-trained-agents"
+      ],
+      "metadata_only_large_files": []
+    },
+    "project_type": {
+      "label": "REINFORCEMENT_LEARNING",
+      "task": null,
+      "domains": [],
+      "confidence": "HIGH",
+      "confidence_score": 0.96,
+      "scores": {
+        "SUPERVISED_LEARNING": 0,
+        "REINFORCEMENT_LEARNING": 86
+      },
+      "limited_mode": false,
+      "explanation": "REINFORCEMENT_LEARNING chosen with score 86 vs SUPERVISED_LEARNING 0, from the cited imports, calls, and metric fields.",
+      "signals": [
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/benchmark.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/callbacks.py",
+          "detail": "imports sb3_contrib",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/callbacks.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/enjoy.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/exp_manager.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/exp_manager.py",
+          "detail": "imports sb3_contrib",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/exp_manager.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/gym_patches.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/hyperparams_opt.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/import_envs.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/plots/plot_train.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/push_to_hub.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/record_video.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/train.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/train.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/utils.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/utils.py",
+          "detail": "imports sb3_contrib",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/utils.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/wrappers.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/wrappers.py",
+          "detail": "imports sb3_contrib",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/wrappers.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/dummy_env/test_env/__init__.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/dummy_env/test_env/test_env.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/dummy_env/test_env/test_env.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/test_callbacks.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/test_wrappers.py",
+          "detail": "imports gymnasium",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/test_wrappers.py",
+          "detail": "imports sb3_contrib",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/test_wrappers.py",
+          "detail": "imports stable_baselines3",
+          "weight": 4
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/exp_manager.py",
+          "detail": "calls make() alongside an RL library (line 693)",
+          "weight": 2
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/import_envs.py",
+          "detail": "calls make() alongside an RL library (line 61)",
+          "weight": 2
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/train.py",
+          "detail": "calls learn() alongside an RL library (line 285)",
+          "weight": 2
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "rl_zoo3/utils.py",
+          "detail": "calls make() alongside an RL library (line 255)",
+          "weight": 2
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "tests/test_wrappers.py",
+          "detail": "calls make() alongside an RL library (line 17)",
+          "weight": 2
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "pyproject.toml",
+          "detail": "declares dependency gymnasium",
+          "weight": 1
+        },
+        {
+          "supports": "REINFORCEMENT_LEARNING",
+          "path": "pyproject.toml",
+          "detail": "declares dependency sb3-contrib",
+          "weight": 1
+        }
+      ]
+    },
+    "observed": {
+      "result_files": [
+        {
+          "path": "logs/benchmark/a2c-Acrobot-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614621211.0683107",
+            " \"env_id\": \"Acrobot-v1\"}"
+          ],
+          "rows": 1779,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Ant-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1654862395.3358257",
+            " \"env_id\": \"Ant-v3\"}"
+          ],
+          "rows": 762,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-AntBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614767171.1920967",
+            " \"env_id\": \"AntBulletEnv-v0\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-AsteroidsNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1615281749.9535353",
+            " \"env_id\": \"AsteroidsNoFrameskip-v4\"}"
+          ],
+          "rows": 259,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-BeamRiderNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614768288.4174142",
+            " \"env_id\": \"BeamRiderNoFrameskip-v4\"}"
+          ],
+          "rows": 48,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-BipedalWalker-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614855081.818274",
+            " \"env_id\": \"BipedalWalker-v3\"}"
+          ],
+          "rows": 209,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-BipedalWalkerHardcore-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1615193378.914093",
+            " \"env_id\": \"BipedalWalkerHardcore-v3\"}"
+          ],
+          "rows": 114,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-BreakoutNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614767776.374316",
+            " \"env_id\": \"BreakoutNoFrameskip-v4\"}"
+          ],
+          "rows": 83,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-CartPole-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614621122.3441029",
+            " \"env_id\": \"CartPole-v1\"}"
+          ],
+          "rows": 301,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-EnduroNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614793054.584203",
+            " \"env_id\": \"EnduroNoFrameskip-v4\"}"
+          ],
+          "rows": 46,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-HalfCheetah-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1637100393.0826447",
+            " \"env_id\": \"HalfCheetah-v3\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-HalfCheetahBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614766572.0312743",
+            " \"env_id\": \"HalfCheetahBulletEnv-v0\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Hopper-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1637100844.0645404",
+            " \"env_id\": \"Hopper-v3\"}"
+          ],
+          "rows": 581,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-HopperBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614767369.0382905",
+            " \"env_id\": \"HopperBulletEnv-v0\"}"
+          ],
+          "rows": 255,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Humanoid-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1654862655.0162308",
+            " \"env_id\": \"Humanoid-v3\"}"
+          ],
+          "rows": 1945,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-LunarLander-v2/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614768790.0738685",
+            " \"env_id\": \"LunarLander-v2\"}"
+          ],
+          "rows": 298,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-LunarLanderContinuous-v2/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614768965.2894742",
+            " \"env_id\": \"LunarLanderContinuous-v2\"}"
+          ],
+          "rows": 257,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-MountainCar-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614621409.824451",
+            " \"env_id\": \"MountainCar-v0\"}"
+          ],
+          "rows": 1349,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-MountainCarContinuous-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614621319.4806583",
+            " \"env_id\": \"MountainCarContinuous-v0\"}"
+          ],
+          "rows": 1660,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-MsPacmanNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1659728336.7725544",
+            " \"env_id\": \"MsPacmanNoFrameskip-v4\"}"
+          ],
+          "rows": 186,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Pendulum-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614621508.8324192",
+            " \"env_id\": \"Pendulum-v0\"}"
+          ],
+          "rows": 751,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-PongNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614937367.290064",
+            " \"env_id\": \"PongNoFrameskip-v4\"}"
+          ],
+          "rows": 66,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-QbertNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614768033.2620554",
+            " \"env_id\": \"QbertNoFrameskip-v4\"}"
+          ],
+          "rows": 195,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-ReacherBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614945738.7457604",
+            " \"env_id\": \"ReacherBulletEnv-v0\"}"
+          ],
+          "rows": 1001,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-RoadRunnerNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1615281138.1770885",
+            " \"env_id\": \"RoadRunnerNoFrameskip-v4\"}"
+          ],
+          "rows": 173,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-SeaquestNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1615281451.6329484",
+            " \"env_id\": \"SeaquestNoFrameskip-v4\"}"
+          ],
+          "rows": 68,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-SpaceInvadersNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614768543.9226692",
+            " \"env_id\": \"SpaceInvadersNoFrameskip-v4\"}"
+          ],
+          "rows": 163,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Swimmer-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1637100618.9998503",
+            " \"env_id\": \"Swimmer-v3\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Walker2DBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614769425.0706942",
+            " \"env_id\": \"Walker2DBulletEnv-v0\"}"
+          ],
+          "rows": 174,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/a2c-Walker2d-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1654862553.6611502",
+            " \"env_id\": \"Walker2d-v3\"}"
+          ],
+          "rows": 594,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-Acrobot-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507182.5793455",
+            " \"env_id\": \"Acrobot-v1\"}"
+          ],
+          "rows": 1789,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-Ant-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507837.6316326",
+            " \"env_id\": \"Ant-v3\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-CartPole-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507794.1525352",
+            " \"env_id\": \"CartPole-v1\"}"
+          ],
+          "rows": 301,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-HalfCheetah-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507267.5580208",
+            " \"env_id\": \"HalfCheetah-v3\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-Hopper-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507397.745099",
+            " \"env_id\": \"Hopper-v3\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-LunarLanderContinuous-v2/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507558.0334702",
+            " \"env_id\": \"LunarLanderContinuous-v2\"}"
+          ],
+          "rows": 563,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-MountainCar-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507110.2452817",
+            " \"env_id\": \"MountainCar-v0\"}"
+          ],
+          "rows": 1230,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-MountainCarContinuous-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507729.0907228",
+            " \"env_id\": \"MountainCarContinuous-v0\"}"
+          ],
+          "rows": 622,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-Pendulum-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507481.993268",
+            " \"env_id\": \"Pendulum-v0\"}"
+          ],
+          "rows": 751,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-Swimmer-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507334.6992815",
+            " \"env_id\": \"Swimmer-v3\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ars-Walker2d-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1642507038.0373044",
+            " \"env_id\": \"Walker2d-v3\"}"
+          ],
+          "rows": 153,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-AntBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614774104.99725",
+            " \"env_id\": \"AntBulletEnv-v0\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-BipedalWalker-v3/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614774534.671962",
+            " \"env_id\": \"BipedalWalker-v3\"}"
+          ],
+          "rows": 228,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-HalfCheetahBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614773962.4824295",
+            " \"env_id\": \"HalfCheetahBulletEnv-v0\"}"
+          ],
+          "rows": 151,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-HopperBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614774271.3097377",
+            " \"env_id\": \"HopperBulletEnv-v0\"}"
+          ],
+          "rows": 347,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-LunarLanderContinuous-v2/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614774627.1985588",
+            " \"env_id\": \"LunarLanderContinuous-v2\"}"
+          ],
+          "rows": 557,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-MountainCarContinuous-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614774753.6713667",
+            " \"env_id\": \"MountainCarContinuous-v0\"}"
+          ],
+          "rows": 2261,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-Pendulum-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614773899.8523746",
+            " \"env_id\": \"Pendulum-v0\"}"
+          ],
+          "rows": 751,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-ReacherBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614946375.7990339",
+            " \"env_id\": \"ReacherBulletEnv-v0\"}"
+          ],
+          "rows": 1001,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/ddpg-Walker2DBulletEnv-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614774388.2621694",
+            " \"env_id\": \"Walker2DBulletEnv-v0\"}"
+          ],
+          "rows": 209,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-Acrobot-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614776064.7440987",
+            " \"env_id\": \"Acrobot-v1\"}"
+          ],
+          "rows": 1933,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-AsteroidsNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1615283610.9370732",
+            " \"env_id\": \"AsteroidsNoFrameskip-v4\"}"
+          ],
+          "rows": 135,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-BeamRiderNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614793581.2582045",
+            " \"env_id\": \"BeamRiderNoFrameskip-v4\"}"
+          ],
+          "rows": 38,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-BreakoutNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614778785.8173542",
+            " \"env_id\": \"BreakoutNoFrameskip-v4\"}"
+          ],
+          "rows": 56,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-CartPole-v1/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614776293.491087",
+            " \"env_id\": \"CartPole-v1\"}"
+          ],
+          "rows": 301,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-EnduroNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614937878.9643338",
+            " \"env_id\": \"EnduroNoFrameskip-v4\"}"
+          ],
+          "rows": 15,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-LunarLander-v2/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614776162.1244314",
+            " \"env_id\": \"LunarLander-v2\"}"
+          ],
+          "rows": 201,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-MountainCar-v0/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614776005.9409103",
+            " \"env_id\": \"MountainCar-v0\"}"
+          ],
+          "rows": 1488,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-MsPacmanNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1659728618.0716512",
+            " \"env_id\": \"MsPacmanNoFrameskip-v4\"}"
+          ],
+          "rows": 141,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        },
+        {
+          "path": "logs/benchmark/dqn-PongNoFrameskip-v4/0.monitor.csv",
+          "format": "csv",
+          "fields": [
+            "#{\"t_start\": 1614779237.7516618",
+            " \"env_id\": \"PongNoFrameskip-v4\"}"
+          ],
+          "rows": 89,
+          "metric_fields": [],
+          "observations": [],
+          "notes": [],
+          "error": null
+        }
+      ],
+      "facts": []
+    },
+    "reproducibility": [
+      {
+        "id": "dependency_spec",
+        "title": "Dependencies declared",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "pyproject.toml",
+            "detail": "dependency file"
+          },
+          {
+            "path": "tests/dummy_env/setup.py",
+            "detail": "dependency file"
+          }
+        ],
+        "searched": "requirements*.txt, pyproject.toml, setup.py/cfg, environment.yml, Pipfile"
+      },
+      {
+        "id": "pinned_versions",
+        "title": "Dependency versions pinned or locked",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "uv.lock",
+            "detail": "lockfile"
+          },
+          {
+            "path": "pyproject.toml",
+            "detail": "0/9 dependencies pinned with =="
+          }
+        ],
+        "searched": "lockfiles (poetry.lock, uv.lock, Pipfile.lock, ...) and == pins in dependency files"
+      },
+      {
+        "id": "random_seed",
+        "title": "Random seed fixed",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "rl_zoo3/enjoy.py",
+            "detail": "seed set at line(s) 129, 164, 176"
+          },
+          {
+            "path": "rl_zoo3/exp_manager.py",
+            "detail": "seed set at line(s) 237, 699, 756, 780, 782"
+          },
+          {
+            "path": "rl_zoo3/push_to_hub.py",
+            "detail": "seed set at line(s) 342, 373, 384"
+          },
+          {
+            "path": "rl_zoo3/record_video.py",
+            "detail": "seed set at line(s) 73, 96, 107"
+          },
+          {
+            "path": "rl_zoo3/train.py",
+            "detail": "seed set at line(s) 191, 233"
+          },
+          {
+            "path": "rl_zoo3/utils.py",
+            "detail": "seed set at line(s) 257"
+          },
+          {
+            "path": "rl_zoo3/wrappers.py",
+            "detail": "seed set at line(s) 33, 91, 120, 180, 245"
+          },
+          {
+            "path": "scripts/create_mujoco_jobs.py",
+            "detail": "seed set at line(s) 14"
+          },
+          {
+            "path": "tests/dummy_env/test_env/test_env.py",
+            "detail": "seed set at line(s) 22, 24"
+          }
+        ],
+        "searched": "seed()/manual_seed()/set_seed() calls, random_state=/seed= arguments, seed fields in JSON"
+      },
+      {
+        "id": "run_instructions",
+        "title": "Instructions to reproduce results",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "README.md",
+            "detail": "README has a usage/reproduction heading"
+          },
+          {
+            "path": "docs/README.md",
+            "detail": "README without a run/reproduce heading"
+          }
+        ],
+        "searched": "REPRODUCE*/REPLICATE* files; README headings mentioning reproduce/usage/run"
+      },
+      {
+        "id": "tests",
+        "title": "Automated tests present",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "tests/dummy_env/setup.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/dummy_env/test_env/__init__.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/dummy_env/test_env/config.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/dummy_env/test_env/test_env.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/test_callbacks.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/test_enjoy.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/test_hyperparams_opt.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/test_train.py",
+            "detail": "test file"
+          },
+          {
+            "path": "tests/test_wrappers.py",
+            "detail": "test file"
+          }
+        ],
+        "searched": "tests/ directory, test_*.py, *_test.py"
+      },
+      {
+        "id": "ci",
+        "title": "Continuous integration configured",
+        "status": "found",
+        "evidence": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "detail": "CI config"
+          },
+          {
+            "path": ".github/workflows/pypi-publish.yml",
+            "detail": "CI config"
+          },
+          {
+            "path": ".github/workflows/trained_agents.yml",
+            "detail": "CI config"
+          }
+        ],
+        "searched": ".github/workflows/*, .gitlab-ci.yml, .circleci/, ..."
+      },
+      {
+        "id": "data_documentation",
+        "title": "Dataset documented",
+        "status": "not_found",
+        "evidence": [],
+        "searched": "dataset cards/datasheets, data/README, dataset fields in result JSON"
+      },
+      {
+        "id": "environment_spec",
+        "title": "Runtime environment specified",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "docker/Dockerfile",
+            "detail": "environment file"
+          },
+          {
+            "path": "pyproject.toml",
+            "detail": "declares a Python version constraint only"
+          }
+        ],
+        "searched": "Dockerfile, environment.yml, .python-version, runtime.txt, requires-python"
+      },
+      {
+        "id": "results_recorded",
+        "title": "Experiment results committed",
+        "status": "not_found",
+        "evidence": [],
+        "searched": "CSV/TSV/JSON/NPZ files containing metric-named fields"
+      },
+      {
+        "id": "held_out_evaluation",
+        "title": "Held-out test metrics reported",
+        "status": "not_found",
+        "evidence": [],
+        "searched": "metric fields whose names mention test/holdout (vs. train/validation)"
+      },
+      {
+        "id": "license",
+        "title": "License file",
+        "status": "found",
+        "evidence": [
+          {
+            "path": "LICENSE",
+            "detail": "license file"
+          }
+        ],
+        "searched": "LICENSE*, LICENCE*, COPYING*"
+      }
+    ],
+    "gaps": [
+      {
+        "id": "data_documentation",
+        "statement": "No dataset documentation was found.",
+        "evidence": [
+          {
+            "path": "not found",
+            "detail": "searched dataset cards/datasheets, data/README, dataset fields in result JSON"
+          }
+        ],
+        "basis": "observed"
+      },
+      {
+        "id": "results_recorded",
+        "statement": "No committed result files with metric fields were found.",
+        "evidence": [
+          {
+            "path": "not found",
+            "detail": "searched CSV/TSV/JSON/NPZ files containing metric-named fields"
+          }
+        ],
+        "basis": "observed"
+      },
+      {
+        "id": "held_out_evaluation",
+        "statement": "Held-out test metrics were not found in result files.",
+        "evidence": [
+          {
+            "path": "not found",
+            "detail": "searched metric fields whose names mention test/holdout (vs. train/validation)"
+          }
+        ],
+        "basis": "observed"
+      }
+    ],
+    "next_steps": [
+      {
+        "text": "Document the dataset source, version, preprocessing, and license.",
+        "based_on": [
+          "data_documentation"
+        ],
+        "evidence": [
+          {
+            "path": "not found",
+            "detail": "searched dataset cards/datasheets, data/README, dataset fields in result JSON"
+          }
+        ]
+      },
+      {
+        "text": "Commit result files (metrics per run) so findings can be verified.",
+        "based_on": [
+          "results_recorded"
+        ],
+        "evidence": [
+          {
+            "path": "not found",
+            "detail": "searched CSV/TSV/JSON/NPZ files containing metric-named fields"
+          }
+        ]
+      },
+      {
+        "text": "Report final metrics on a held-out test split, separate from model selection.",
+        "based_on": [
+          "held_out_evaluation"
+        ],
+        "evidence": [
+          {
+            "path": "not found",
+            "detail": "searched metric fields whose names mention test/holdout (vs. train/validation)"
+          }
+        ]
+      }
+    ],
+    "ai": {
+      "status": "unavailable",
+      "provider": null,
+      "model": null,
+      "hypotheses": [],
+      "rejected_unverifiable": 0,
+      "message": "AI hypotheses are unavailable: no AI provider is configured on this server.",
+      "notice": "AI hypotheses are unverified suggestions generated from the extracted evidence above. They are not observed facts."
+    }
+  }
+}

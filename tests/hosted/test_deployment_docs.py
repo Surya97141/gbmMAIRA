@@ -52,3 +52,21 @@ def test_dockerfile_installs_the_configured_ai_sdk():
         assert pins == [pins[0]] and re.fullmatch(rf"{sdk}==\d+(\.\d+)+", pins[0])
     base = (ROOT / "requirements-hosted.txt").read_text()
     assert not re.search(r"(?m)^(anthropic|groq)\b", base)  # AI SDKs stay optional
+
+
+def test_dockerignore_allowlists_exactly_what_the_image_copies():
+    lines = [ln.strip() for ln in (ROOT / ".dockerignore").read_text().splitlines()
+             if ln.strip() and not ln.startswith("#")]
+    assert lines[0] == "*"  # deny by default: env files and keys never enter the context
+    allowed = {ln[1:].rstrip("/") for ln in lines if ln.startswith("!")}
+    copied = set()
+    for m in re.finditer(r"(?m)^COPY\s+(.+)$", DOCKERFILE):
+        copied |= {p.rstrip("/") for p in m.group(1).split()[:-1]}
+    assert copied == allowed
+
+
+def test_dockerfile_healthcheck_uses_rate_limit_exempt_endpoint():
+    hc = DOCKERFILE[DOCKERFILE.index("HEALTHCHECK"):DOCKERFILE.index("CMD [\"uvicorn\"")]
+    assert "/healthz" in hc and "127.0.0.1:8000" in hc
+    app_src = (ROOT / "maira_hosted" / "app.py").read_text()
+    assert 'request.url.path != "/healthz"' in app_src

@@ -61,6 +61,7 @@
           It never runs repository code, installs its dependencies, runs notebooks, or loads model files.</li>
         <li id="ai-notice">Checking AI availability…</li>
         <li>Only public github.com repositories are accepted. Do not submit repositories containing secrets.</li>
+        <li>How your request is handled: see <a href="#privacy-h">Privacy and data handling</a> below.</li>
       </ul>
       <label class="check" id="consent-row" hidden>
         <input id="consent" type="checkbox">
@@ -103,6 +104,53 @@
   </section>
 
   <section id="report" hidden></section>
+
+  <!-- Each statement below is checked against the code by tests/hosted/test_privacy_notice.py.
+       Keep docs/HOSTED.md "Privacy notice" in step when changing it. -->
+  <section class="card privacy" aria-labelledby="privacy-h">
+    <h2 id="privacy-h">Privacy and data handling</h2>
+    <h3>What the server receives and keeps</h3>
+    <ul>
+      <li><strong>Your request:</strong> the repository URL, optional branch/tag/commit and
+        whether you consented to AI. The report shows the repository URL, the ref and the
+        resolved commit.</li>
+      <li><strong>Reports</strong> are held only in the server's memory, never written to disk
+        or a database. A finished report can be opened for up to 1 hour after the analysis
+        ends (less if the server needs room for newer reports) by anyone who has its random
+        job ID. After that it is discarded the next time the server handles a request. All
+        reports are lost when the server restarts.</li>
+      <li><strong>Repository files</strong> are downloaded from GitHub into a temporary folder
+        and read in memory. The folder is deleted when the analysis ends, including when it
+        is cancelled or stopped by a time or resource limit. If the server itself fails, it
+        is removed when the server's temporary storage is cleared.</li>
+      <li><strong>Your IP address</strong> is used to apply rate limits. For that, the server
+        keeps your address (for IPv6, its /64 network) and the times of your recent requests
+        in memory. They are discarded once you have not started an analysis for 1 hour, the
+        next time the server handles a request. Your address is not stored with your
+        report.</li>
+      <li><strong>Server logs:</strong> the web server's access log records the connecting
+        IP address, time, request method and path (job IDs appear in paths), and response
+        status. If the service runs behind a reverse proxy, that proxy's logs may record your
+        IP address too. The repository URL and job ID may also be recorded in logs. This
+        application does not log request bodies. How long logs are kept is decided by whoever
+        hosts this service, not by this application.</li>
+    </ul>
+    <h3>What is sent to others</h3>
+    <ul>
+      <li><strong>GitHub:</strong> the server, not your browser, asks GitHub for the repository's
+        details and downloads its archive. GitHub sees the server's address, not yours.</li>
+      <li><strong>AI provider:</strong> nothing is sent unless AI is available on this server and
+        you tick the consent box; “Before you submit” above shows which applies.</li>
+    </ul>
+    <h3>What is not collected</h3>
+    <ul>
+      <li>No accounts, cookies, analytics or third-party scripts. The page loads files only from
+        this server.</li>
+      <li>Your workspace notes, and any workspace file you restore, stay in your browser.</li>
+    </ul>
+    <p class="muted">Draft notice: it describes how this software behaves. It has not had legal
+      review and does not yet name the operator or a contact for privacy requests.</p>
+  </section>
 
   <footer class="muted">
     Each report section names the module that produced it. Source:

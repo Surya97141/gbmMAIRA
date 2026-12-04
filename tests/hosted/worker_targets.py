@@ -60,3 +60,14 @@ def real_scan(task, progress):
         "https://github.com/owner/repo", None,
         http=FakeGitHub(tar_path=Path(task["tar"])), limits=task["limits"],
         provider=None, ai_consent=False, progress=progress, work_dir=task["work_dir"])
+
+
+def spool_then_sleep(task, progress):
+    """Write into the job's scratch directory, then hang until killed."""
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="spool-", dir=task["work_dir"]) as tmp:
+        Path(tmp, "repo.tar.gz").write_bytes(b"\0" * 1024)
+        progress("spooled")
+        time.sleep(600)
+    return {}

@@ -92,6 +92,30 @@ def test_cancel_kills_worker_process(tmp_path):
     assert not _alive(pid)
 
 
+def _files_under(path):
+    return [os.path.join(r, f) for r, _, fs in os.walk(path) for f in fs]
+
+
+def test_killed_worker_leaves_no_scratch_files(tmp_path):
+    """A SIGKILLed worker never runs its own cleanup; the supervisor removes the
+    per-job scratch directory (and the spooled tarball) anyway."""
+    cancel = threading.Event()
+
+    def progress(stage):
+        if stage == "spooled":
+            assert _files_under(tmp_path)  # the file really was written
+            cancel.set()
+
+    with pytest.raises(Cancelled):
+        _runner("spool_then_sleep").run({"work_dir": str(tmp_path)}, progress, cancel)
+    assert list(tmp_path.iterdir()) == []
+
+    with pytest.raises(ResourceLimit):
+        _runner("spool_then_sleep", max_job_seconds=3.0).run(
+            {"work_dir": str(tmp_path)}, lambda s: None, threading.Event())
+    assert list(tmp_path.iterdir()) == []
+
+
 def test_crashed_worker_is_contained():
     with pytest.raises(ResourceLimit):
         _runner("hard_crash").run({}, lambda s: None, threading.Event())

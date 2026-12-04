@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MAIRA: evidence-grounded analysis of ML repositories</title>
+  <meta name="description" content="MAIRA statically analyzes a public GitHub ML repository and reports reproducibility evidence and gaps, citing the file behind every finding.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1>MAIRA</h1>
+    <p class="sub">Paste a public GitHub machine-learning repository. Get a report of what its files
+      actually show about reproducibility, with the file path behind every finding.</p>
+  </header>
+
+  <!--APP_CTA-->
+
+  <section class="card">
+    <h2>What the full app does</h2>
+    <ol>
+      <li><strong>Fetches</strong> the repository from GitHub, confirms it is public, and pins the
+        branch or tag to one commit.</li>
+      <li><strong>Extracts</strong> evidence from metric files (CSV, TSV, JSON, NPZ headers) and from
+        Python and notebooks parsed as syntax trees.</li>
+      <li><strong>Classifies</strong> the project (supervised or reinforcement learning) from weighted
+        signals, each citing a file.</li>
+      <li><strong>Checks</strong> reproducibility signals such as pinned dependencies, seeds, tests,
+        CI and committed results, and turns what is missing into gaps and next steps.</li>
+      <li><strong>Saves</strong> the report as a workspace file with your notes. You can restore it
+        later in the browser without re-running anything.</li>
+    </ol>
+    <div class="cols">
+      <div>
+        <h3>It does not</h3>
+        <ul>
+          <li>run, install or import repository code, notebooks or model files: analysis is static;</li>
+          <li>verify that results reproduce or that recorded metrics are correct;</li>
+          <li>accept private repositories or anything outside github.com.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>How it is built</h3>
+        <ul>
+          <li>FastAPI service with a dependency-free browser UI;</li>
+          <li>each scan runs in its own short-lived process with kernel CPU, memory and file-size
+            limits, and is killed on timeout or cancel;</li>
+          <li>hardened archive reader, per-client rate limits, strict CSP;</li>
+          <li>optional AI hypotheses are off in the demo.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Sample report (recorded, not live)</h2>
+    <p>A walkthrough of a real report that MAIRA produced for a public reinforcement-learning
+      repository. It loads instantly and works even when the full app is asleep or offline.</p>
+    <a class="button secondary" href="sample/index.html">Open the sample walkthrough</a>
+  </section>
+
+  <section class="card">
+    <h2>Run the full app yourself</h2>
+    <p>For a complete, reproducible evaluation, run MAIRA in a local VirtualBox or VMware VM:
+      Ubuntu Server, one container, and a browser on your host. There is no prebuilt image:
+      the guide installs MAIRA step by step.</p>
+    <a class="button secondary" href="https://github.com/Surya97141/gbmMAIRA/blob/main/docs/VM_SETUP.md">VM setup guide</a>
+    <a class="button secondary" href="https://github.com/Surya97141/gbmMAIRA#try-maira">Which option to choose</a>
+  </section>
+
+  <footer class="muted">
+    Source and tests:
+    <a href="https://github.com/Surya97141/gbmMAIRA">github.com/Surya97141/gbmMAIRA</a> ·
+    <a href="https://github.com/Surya97141/gbmMAIRA/blob/main/docs/HOSTED.md">architecture and limits</a> ·
+    <a href="https://github.com/Surya97141/gbmMAIRA/blob/main/docs/DEMO_HOSTING.md">$0 hosting plan</a>
+  </footer>
+</main>
+</body>
+</html>

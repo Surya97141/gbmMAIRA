@@ -3,6 +3,9 @@
 Users paste a public GitHub repository URL (optional branch, tag or commit) and get an
 evidence-grounded research-analysis report. Nothing in this guide has been deployed.
 
+For the $0 public demo (GitHub Pages landing page + Render free web service, not yet
+deployed), see [DEMO_HOSTING.md](DEMO_HOSTING.md).
+
 ## Architecture
 
 ```
@@ -56,6 +59,10 @@ Browser ──POST /api/jobs──▶ FastAPI web process (maira_hosted.app)
   shutdown. That limit covers fetch, analysis and the AI call.
 * A memory error, CPU kill, disk-write limit, crash or timeout ends that job with a
   `resource_limit` error. Other jobs and the API are unaffected.
+* The supervisor creates each job's scratch directory (`maira-job-*` under
+  `MAIRA_WORK_DIR`) and deletes it once the worker has exited. A killed worker
+  can't run its own cleanup, so this is what stops cancelled or timed-out jobs
+  from leaving downloaded tarballs behind and slowly filling the tmpfs.
 * At most `MAIRA_MAX_CONCURRENT_JOBS` worker processes exist at once.
 * Hard limits need Linux. On any other platform the server starts with scanning
   disabled: `/api/config` reports `scanning_available: false` and `POST /api/jobs`
@@ -116,7 +123,7 @@ is always complete JSON.
 | `MAIRA_REQUESTS_PER_CLIENT_PER_MINUTE` | `120` | All requests (polling, static, API) per client; `/healthz` exempt |
 | `MAIRA_MAX_CONCURRENT_JOBS` | `2` | Worker processes at once |
 | `MAIRA_MAX_PENDING_JOBS` | `20` | Queued + running jobs (HTTP 429 "busy" when full) |
-| `MAIRA_MAX_FINISHED_JOBS` | `200` | Finished results kept for polling (oldest evicted) |
+| `MAIRA_MAX_FINISHED_JOBS` | `200` | Finished results kept for polling (oldest evicted). Independently, a finished result expires 1 hour after the job ends (fixed, `JobManager.ttl_seconds`) |
 | `MAIRA_MAX_RETAINED_REPORT_BYTES` | 64 MiB | Total size of finished results kept (oldest evicted) |
 | `MAIRA_WORK_DIR` | system temp | Where the tarball is spooled (use a size-limited tmpfs) |
 | `MAIRA_WORKER_MEMORY_MB` | `1024` | Per-worker address-space limit (`RLIMIT_AS`). Worker baseline is ~350 MiB of address space |
@@ -165,6 +172,11 @@ docker run --read-only --tmpfs /tmp:size=256m --cap-drop ALL \
 `--memory` must cover the web process (~150 MiB) plus `MAIRA_MAX_CONCURRENT_JOBS ×
 MAIRA_WORKER_MEMORY_MB` of address space; actual RSS is normally far lower.
 
+The image has a `HEALTHCHECK` that requests `/healthz` (exempt from rate limits) every 30 s.
+Podman keeps it only with `podman build --format docker`. The `.dockerignore` is an
+allowlist: only the requirement files and `maira_hosted/` go into the build context, so
+a local `maira.env` never reaches the builder.
+
 `MAIRA_AI_SDK` must match `MAIRA_AI_PROVIDER`. If they differ, the server logs
 "AI configured but unavailable" and the UI reports AI unavailable. It never offers
 an AI step that would fail.
@@ -178,8 +190,9 @@ an AI step that would fail.
    `api.github.com`, `codeload.github.com` and the AI provider's API host.
 2. **TLS and a reverse proxy.** Terminate TLS at the proxy. Keep uvicorn's
    `--no-proxy-headers` (as in `Dockerfile.hosted`) and set `MAIRA_TRUSTED_PROXIES` to
-   the proxy's address(es). The proxy must **append** to `X-Forwarded-For`, never pass
-   a client-supplied value through unchanged. Without `MAIRA_TRUSTED_PROXIES` every
+   the proxy's address(es). The proxy must **append** the connecting address to
+   `X-Forwarded-For`, or replace the header with it. It must never pass a client-supplied
+   value through unchanged. Without `MAIRA_TRUSTED_PROXIES` every
    request appears to come from the proxy, and all users share one rate limit. Add
    edge bot/abuse protection; the app's per-IP limits are not a defence against
    distributed abuse.
@@ -187,8 +200,44 @@ an AI step that would fail.
    in one process's memory. Each replica would have its own limits, and a job id would
    be found only on the replica that created it. To scale out, move this state to
    Redis or a database plus a worker queue.
-4. **Logging.** The app logs only the job id, the public repository URL, status,
-   duration and exception class names. uvicorn access logs contain client IPs and job
-   ids. Keep request bodies out of logs.
-5. **Privacy notice and terms.** The UI lists exactly what is sent to the AI provider
-   on opt-in. Publish a privacy policy that names the provider and its data retention.
+4. **Logging.** Everything goes to stdout/stderr; the app writes no log files. What is
+   logged with the shipped `CMD`:
+   * uvicorn access log: the **socket peer** address (behind a proxy, the proxy's address,
+     because of `--no-proxy-headers`), method, path (job ids appear in
+     `/api/jobs/{id}`), status. Request bodies, which hold the repository URL, are
+     not logged.
+   * App warnings and errors: misconfiguration, AI provider failures and crashed jobs
+     (job id and exception class name only). The app's INFO lines (`job queued
+     id=… repo=…`, `job finished id=… status=… seconds=…`) are emitted only if the
+     operator raises the `maira_hosted` log level to INFO. The default root level is
+     WARNING.
+   * The resolved client IP is never logged by the app.
+   Log retention belongs to the host and the reverse proxy, which will usually log
+   client IPs too. Pick a retention period and put it in the privacy notice.
+5. **Privacy notice and terms.** See below.
+
+## Privacy notice
+
+`static/index.html` has a "Privacy and data handling" section that describes how the
+software behaves with AI disabled. `tests/hosted/test_privacy_notice.py` pins each claim
+to the code. Summary of the verified facts:
+
+| Data | Where | How long |
+|---|---|---|
+| Repository URL, ref, resolved commit, report | process memory (`JobManager`) | up to 1 h after the job ends, fewer under the count/byte caps, lost on restart. Expired entries are removed on the next request (pruning is lazy). Anyone with the 128-bit random job id can read or cancel the job until then |
+| Repository tarball | `MAIRA_WORK_DIR` (`maira-job-*`) | deleted when the job ends, including on cancel and kill. If the whole server dies, until the tmpfs is cleared |
+| Client IPv4 address / IPv6 /64 + request times | process memory (rate limiters) | dropped after 1 h without job submissions (60 s for the request limiter), on the next request. Never stored with the job |
+| Access log lines | stdout, then wherever the host sends it | set by the host, not by the app |
+| Sent to GitHub | repository owner/name and commit, from the **server's** address, with the optional scopeless token | n/a |
+| Sent to an AI provider | nothing unless AI is configured **and** the user ticks consent | provider's policy |
+
+Not collected: accounts, cookies, analytics or third-party resources (CSP `default-src
+'self'`), browser storage, workspace notes or restored workspace files (browser only).
+
+**Still needed before a public launch (not engineering; legal review required):**
+the operator's identity and a contact for privacy requests; the actual log retention
+period of the chosen host and proxy; whether a lawful-basis statement or region-specific
+rights text is needed (for example under GDPR) for the audience; terms of use. If AI is
+ever enabled, the notice must also name the provider and link its data-retention policy.
+The UI marks the notice as a draft until this is done. The notice is not a legal
+guarantee.

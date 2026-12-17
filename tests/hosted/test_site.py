@@ -42,12 +42,18 @@ def _build(tmp_path: Path, app_url=None) -> Path:
     return out
 
 
-def test_no_app_link_until_a_deployment_is_configured(tmp_path):
+def test_without_a_deployment_the_page_offers_codespaces_not_a_server(tmp_path):
     out = _build(tmp_path)
     page = (out / "index.html").read_text()
-    assert "not deployed yet" in page
+    assert f'href="{build_site.CODESPACES_URL}"' in page
+    assert "Run it yourself in Codespaces" in page and "your own Codespaces" in page
     assert "Open the full app" not in page and "onrender.com" not in page
     assert build_site.CTA_MARKER not in page
+
+
+def test_configured_deployment_replaces_the_codespaces_button(tmp_path):
+    page = (_build(tmp_path, "https://maira-demo.onrender.com") / "index.html").read_text()
+    assert "Run it yourself in Codespaces" not in page
 
 
 def test_configured_app_url_is_linked_with_sleep_warning(tmp_path):
@@ -72,6 +78,7 @@ def test_committed_config_matches_readme_status():
     if CONFIG["app_url"] is None:
         assert "onrender.com/" not in readme and "hf.space" not in readme
         assert "not deployed" in readme.lower()
+        assert build_site.CODESPACES_URL in readme
     else:
         assert CONFIG["app_url"] in readme
 

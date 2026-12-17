@@ -1,25 +1,67 @@
-# $0 public demo: hosting plan
+# $0 demo: hosting plan
 
-**Status: not deployed.** Nothing in this document has been set up in any hosting
-account. No public URL for the full app or the landing page exists yet. The steps
-below need the repository owner's own accounts.
+**Status: not published.** The landing page is not on GitHub Pages yet, and there is
+**no shared public server** for the full app, by design. The full app runs only in an
+environment that belongs to the reviewer.
 
-The plan has two parts:
-
-| Part | Host | What a reviewer gets |
+| Part | Where it runs | What a reviewer gets |
 |---|---|---|
-| Landing page + recorded sample report (`site/`) | GitHub Pages (free for public repositories) | Loads instantly, always available, explains the project, links to the full app |
-| The **full** FastAPI analyzer (`maira_hosted/`, `Dockerfile.hosted`) | Render free web service (`render.yaml`) | Real scans of any public GitHub repository, the complete UI, workspace download and restore, cancellation. AI is off |
+| Landing page + recorded sample report (`site/`) | GitHub Pages (free for public repositories) | Loads instantly, explains the project, links to the two ways of running the full app |
+| The **full** FastAPI analyzer (`maira_hosted/`) | The reviewer's own GitHub Codespace (`.devcontainer/`) | Real scans of any public GitHub repository, the complete UI, workspace download and restore, cancellation. AI is off |
+| The same, offline | A local VM ([VM_SETUP.md](VM_SETUP.md)) | The same, with the full container hardening from `docs/HOSTED.md` |
 
-For a complete, reproducible evaluation without any hosting, reviewers can run the full
-app in a local VM instead ([VM_SETUP.md](VM_SETUP.md)). The online demo is the quick
-look; the VM is the complete option.
+## Why no shared public server (decided 2026-12-18)
 
-The full app is unchanged for the demo. The free tier is handled through environment
-variables only (`render.yaml`). Worker isolation and resource limits are the same as
-everywhere else.
+A public server lets anyone on the internet start scans on it, and every free host
+checked below lacks parts of the `docs/HOSTED.md` hardening: read-only root filesystem,
+dropped capabilities and egress limited to GitHub. Visitors would also share one rate
+limit, so one person could use up the demo for everyone. The hosts that would allow
+that hardening (a VM on Oracle Cloud or Google Cloud) need a card on file, which
+creates a billing risk.
 
-## Why these hosts (checked 2026-12-04)
+Codespaces avoids all of this:
+* **Nothing public to attack.** A forwarded Codespaces port is private by default: only
+  the signed-in codespace owner can open it.
+* **No cost to the owner.** A codespace that a visitor creates on a public repository
+  belongs to the visitor's account and uses the visitor's own Codespaces quota.
+* **Same app, same isolation.** The codespace runs the same `maira_hosted` package with
+  the same uvicorn flags as `Dockerfile.hosted`. Each scan still runs in its own process
+  with RLIMIT_AS/CPU/FSIZE/NOFILE limits, a wall-time kill and a scrubbed environment.
+  If those limits can't be applied, scanning is disabled.
+
+Re-check GitHub's current Codespaces terms (free quota, idle timeout, port visibility)
+before publishing: <https://docs.github.com/en/codespaces>.
+
+## Run it yourself: GitHub Codespaces
+
+The landing page's **Run it yourself in Codespaces** button opens
+`https://codespaces.new/Surya97141/gbmMAIRA?quickstart=1` (`quickstart=1` resumes the
+visitor's existing codespace instead of creating a second one).
+
+What `.devcontainer/` does:
+
+| File | Purpose |
+|---|---|
+| `devcontainer.json` | Image `mcr.microsoft.com/devcontainers/python:1-3.12-bookworm`, 2-core machine, installs `requirements-hosted.txt` (no AI SDK), forwards port 8000 and opens it in the browser. Sets `MAIRA_JOBS_PER_CLIENT_PER_HOUR=20`: every request reaches the app from the Codespaces port forwarder, and only the owner can reach it |
+| `start-maira.sh` | Runs on attach. Starts uvicorn on `127.0.0.1:8000` with the `Dockerfile.hosted` flags (including `--no-proxy-headers`), or reports that it is already running |
+| `README.md` | Opened in the editor: how to open the app, keep the port private and stop the codespace |
+
+**Verified on 2026-12-18:** the `devcontainer.json` image run locally with podman (as
+the image's `vscode` user, repository mounted read-only), the `postCreateCommand`
+install, then `start-maira.sh`. `/api/config` reported `"scanning_available": true` and
+`"ai_available": false`, and a `DLR-RM/rl-baselines3-zoo` scan finished in about 6 s
+(REINFORCEMENT_LEARNING, HIGH confidence). A second run of the script detected the
+running app.
+
+**Not verified:** an actual GitHub Codespace (creation time, the port-forwarding
+proxy, the automatic browser tab). Do the smoke test in the setup steps below.
+
+## Optional: always-on app on Render (not planned)
+
+Kept for reference only. Nothing here is deployed, and the plan above does not use
+it. It was the earlier plan for a shared public app; `render.yaml` still describes it.
+
+### Hosts compared (checked 2026-12-04)
 
 Free-tier terms change often. Re-check the sources before deploying.
 
@@ -51,7 +93,7 @@ Render's free-tier facts used below, from the pages above:
 * Not documented: whether a card is needed to create a free service, how the proxy
   sets `X-Forwarded-For`, and its source IPs.
 
-## What was verified locally, and what was not
+### What was verified locally, and what was not
 
 Verified on 2026-12-04, with `Dockerfile.hosted` built by podman. The container ran
 with Render-free-sized limits (`--cpus 0.1 --memory 512m --memory-swap 512m`) plus
@@ -71,7 +113,7 @@ source IPs, cold-start time, and whether account creation asks for a card. If th
 rlimits can't be applied, the app fails closed: `/api/config` reports scanning
 disabled and `POST /api/jobs` returns 503. It never runs scans without isolation.
 
-## What a reviewer can and cannot do on the demo
+### What a reviewer can and cannot do on the demo
 
 Can:
 * Analyze any public github.com repository (branch, tag or commit) with the complete
@@ -91,7 +133,7 @@ Cannot, or should expect:
 * Rate limits are probably shared by everyone (see below). When the site-wide cap is
   reached, the app answers "Too many analyses" until the hour rolls over.
 
-## Trade-offs compared with `docs/HOSTED.md` production requirements
+### Trade-offs compared with `docs/HOSTED.md` production requirements
 
 The demo is **not** a production deployment. Compared with the production checklist:
 
@@ -108,18 +150,7 @@ The privacy notice in the app (still marked as a draft pending legal review) sta
 accurate here. It says that a reverse proxy, in this case Render's, may log visitor
 IPs, and that log retention is decided by the host.
 
-## Setup steps (owner only; none of these has been done)
-
-### 1. Landing page on GitHub Pages
-1. Merge the branch into `main` (the workflow only runs from `main`).
-2. In the repository, open **Settings → Pages → Build and deployment → Source** and
-   select **GitHub Actions**.
-3. Run the **Reviewer site (GitHub Pages)** workflow (it also runs on pushes that
-   change `site/`). GitHub prints the page URL in the run summary. For a project
-   site it has the form `https://<owner>.github.io/<repository>/`.
-4. Open the URL and check that the landing page and `sample/` load.
-
-### 2. Full app on Render (free)
+### Render setup (only if you ever want a shared public app)
 1. Create a Render account. **Don't add a payment method.** If Render asks for
    one before it will create a free service, stop: the plan is no longer $0.
 2. Either create a **Blueprint** from this repository (it reads `render.yaml`), or
@@ -136,14 +167,41 @@ IPs, and that log retention is decided by the host.
 5. Check the service logs for the peer addresses of your requests (see
    `docs/HOSTED.md`, Logging). Keep `MAIRA_TRUSTED_PROXIES` unset unless Render
    documents its proxy addresses and header behaviour.
+6. Set `app_url` in `site/config.json` to the verified `https://….onrender.com` URL
+   (the landing page then shows "Open the full app" instead of the Codespaces button)
+   and add it to `README.md`. `tests/hosted/test_site.py` fails if the two disagree.
 
-### 3. Link everything
-1. Set `app_url` in `site/config.json` to the verified `https://….onrender.com` URL.
-   The landing page then shows the "Open the full app" button. While `app_url` is
-   null it says the app is not deployed.
-2. Add both verified URLs to the top of `README.md`. `tests/hosted/test_site.py`
-   fails if the README advertises an app URL that `site/config.json` doesn't
-   configure, or if the README claims a deployment while `app_url` is null.
+## Setup steps (owner only)
+
+None of these has been done yet.
+
+### 1. Make the repository public
+GitHub Pages on a free account, and codespaces created by other people, both need a
+public repository. Before switching, check that the history holds no secrets.
+
+### 2. Landing page on GitHub Pages
+1. Merge the branch into `main` (the workflow only runs from `main`).
+2. In the repository, open **Settings → Pages → Build and deployment → Source** and
+   select **GitHub Actions**.
+3. Run the **Reviewer site (GitHub Pages)** workflow (it also runs on pushes that
+   change `site/`). GitHub prints the page URL in the run summary. For a project
+   site it has the form `https://<owner>.github.io/<repository>/`.
+4. Open the URL and check that the landing page and `sample/` load.
+
+### 3. Smoke-test Codespaces
+1. On the landing page, choose **Run it yourself in Codespaces** and create the codespace.
+2. Check that the app opens in a new tab (or from the **PORTS** tab), that the port is
+   shown as **Private**, and that the page shows scanning available and AI off.
+3. Analyze `https://github.com/DLR-RM/rl-baselines3-zoo`, cancel a second scan, and
+   restore the sample workspace from the landing page.
+4. Open the forwarded URL in a private browser window: GitHub should ask you to sign in
+   instead of showing the app.
+5. Delete the codespace at <https://github.com/codespaces>.
+
+### 4. Link everything
+1. Leave `app_url` in `site/config.json` as `null`: the landing page then shows the
+   Codespaces button. Set it only if a shared app is ever deployed.
+2. Add the verified landing-page URL to the top of `README.md`.
 3. Put the landing-page URL on your resume.
 
 ## Refreshing the sample report

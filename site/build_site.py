@@ -4,7 +4,8 @@
 
 Inputs, all in site/:
   index.html   landing page; ``<!--APP_CTA-->`` is replaced by the full-app section
-  config.json  ``app_url``: the deployed full app, or null while it is not deployed
+  config.json  ``app_url``: a deployed full app, or null (the default). While it is null
+               the landing page offers "Run it yourself in Codespaces" (.devcontainer/)
   sample/*.json  one real workspace file saved from the full app (the sample report)
 
 The landing page links to the full app only when ``app_url`` is an https URL, so the
@@ -29,6 +30,8 @@ CTA_MARKER = "<!--APP_CTA-->"
 EXAMPLE_REPO = "https://github.com/DLR-RM/rl-baselines3-zoo"
 STATUS_CLASS = {"found": "found", "partial": "partial", "not_found": "not_found"}
 SOURCE = "https://github.com/Surya97141/gbmMAIRA"
+# Opens (or, with quickstart=1, resumes) the visitor's own codespace from .devcontainer/.
+CODESPACES_URL = "https://codespaces.new/Surya97141/gbmMAIRA?quickstart=1"
 
 
 def e(value: Any) -> str:
@@ -50,11 +53,17 @@ def validate_app_url(url: Any) -> str | None:
 
 def app_cta(app_url: str | None, app_host: str) -> str:
     if app_url is None:
-        return f"""<section class="card cta unavailable" id="full-app">
-    <h2>Full app: not deployed yet</h2>
-    <p>The full analyzer has not been deployed to a public URL yet. Until it is, open the
-      recorded sample report below, or run the complete app yourself in a local VM
-      (<a href="{SOURCE}/blob/main/docs/VM_SETUP.md">step-by-step guide</a>).</p>
+        return f"""<section class="card cta" id="full-app">
+    <h2>Run the full app yourself, in your browser</h2>
+    <p>There is no shared public server. Instead, start the complete analyzer in your own
+      GitHub Codespace: one click, nothing to install, and only you can open it. When it is
+      ready (about two minutes the first time), paste a public GitHub repository URL, for example
+      <code>{e(EXAMPLE_REPO)}</code>.</p>
+    <a class="button" href="{CODESPACES_URL}" rel="noopener">Run it yourself in Codespaces</a>
+    <p class="muted">Needs a free GitHub account. The codespace runs on your own Codespaces
+      quota, not the author's; stop or delete it at github.com/codespaces when you are done.
+      AI hypotheses are off. Prefer your own machine? Use the
+      <a href="{SOURCE}/blob/main/docs/VM_SETUP.md">local VM guide</a>.</p>
   </section>"""
     return f"""<section class="card cta" id="full-app">
     <h2>Try the full app</h2>

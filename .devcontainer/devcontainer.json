@@ -1,0 +1,17 @@
+{
+  "name": "MAIRA (run it yourself)",
+  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "hostRequirements": { "cpus": 2 },
+  "containerEnv": {
+    "MAIRA_JOBS_PER_CLIENT_PER_HOUR": "20"
+  },
+  "postCreateCommand": "python -m pip install --no-cache-dir -r requirements-hosted.txt",
+  "postAttachCommand": "bash .devcontainer/start-maira.sh",
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": { "label": "MAIRA", "onAutoForward": "openBrowser" }
+  },
+  "customizations": {
+    "codespaces": { "openFiles": [".devcontainer/README.md"] }
+  }
+}

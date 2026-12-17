@@ -10,37 +10,51 @@ doesn't need extra logging code or tracking accounts.
 
 ## Try MAIRA
 
-Two ways to evaluate MAIRA. They complement each other: one is a quick look, the other is
-the complete app.
+Three ways to evaluate MAIRA. None of them uses a shared public server: the full app
+only ever runs in an environment that belongs to the reviewer.
 
-| | **Quick online demo** | **Run the full app locally in a VM** |
-|---|---|---|
-| Choose it if | you have two minutes and want to see what MAIRA produces | you want to use the complete app yourself, reproducibly, on any public repository |
-| What you get | Landing page + a **recorded** sample report; later, a link to the live app | The full FastAPI app and UI: real scans, cancellation, workspace save/restore |
-| Status | **Not live.** No online app or landing page has been deployed yet | Documented step by step for VirtualBox and VMware |
-| Cost | $0 (planned: GitHub Pages + Render free tier) | $0 (VirtualBox, or VMware Workstation/Fusion Pro, + Ubuntu) |
+| | **Quick online demo** | **Run it yourself in Codespaces** | **Run the full app locally in a VM** |
+|---|---|---|---|
+| Choose it if | you have two minutes and want to see what MAIRA produces | you want the complete app with nothing to install | you want the complete app on your own machine, reproducibly |
+| What you get | Landing page + a **recorded** sample report | The full FastAPI app and UI in your own private codespace | The full FastAPI app and UI in a VM |
+| Status | **Not published yet** (GitHub Pages, see below) | Ready: `.devcontainer/` | Documented step by step for VirtualBox and VMware |
+| Cost | $0 | Your own GitHub Codespaces quota; the repository owner pays nothing | $0 (VirtualBox, or VMware Workstation/Fusion Pro, + Ubuntu) |
 
-Either way, MAIRA **analyzes** a repository's files. It never executes the repository's
-code, installs its dependencies, runs its notebooks or loads its model files.
+Whichever you choose, MAIRA **analyzes** a repository's files. It never executes the
+repository's code, installs its dependencies, runs its notebooks or loads its model files.
 
 ### Quick online demo
 
-**There is no live URL yet.** The full app is not deployed, and the landing page is not
-published. No online feature has been tested against a live service.
+**There is no live URL yet.** The landing page is not published, and there is no hosted
+full app: by design it is not deployed to a public server (the reviewer runs it in
+Codespaces or a VM instead).
 
 * **What exists today:** the landing page and sample walkthrough in `site/`. Build it
   locally with `python site/build_site.py --out _site` and open `_site/index.html`. It
-  explains the project and walks through a **recorded** report for
-  `DLR-RM/rl-baselines3-zoo` (commit `d802099`, 2026-12-04). It is labelled as a
-  sample, not a live scan.
-* **Next step (owner):** publish the landing page with GitHub Pages and deploy the full
-  app to a Render free web service. The [setup steps](docs/DEMO_HOSTING.md#setup-steps-owner-only-none-of-these-has-been-done)
-  need the owner's accounts. Once both are deployed and verified, their URLs go here.
-* **What to expect once live:** after 15 idle minutes the app sleeps, and the first
-  visit takes about a minute or more to wake it. It has 0.1 CPU, so scans run one at a
-  time. AI hypotheses are off. Reports are lost when the service restarts, so download
-  the workspace file to keep one. Details are in
-  [$0 hosting plan](#0-hosting-plan-limits-and-data-handling) below.
+  explains the project, walks through a **recorded** report for
+  `DLR-RM/rl-baselines3-zoo` (commit `d802099`, 2026-12-04) labelled as a sample, and
+  has a **Run it yourself in Codespaces** button.
+* **Next step (owner):** publish the landing page with GitHub Pages. The
+  [setup steps](docs/DEMO_HOSTING.md#setup-steps-owner-only) need the owner's account.
+  Once it is published and verified, its URL goes here.
+
+### Run it yourself in Codespaces
+
+[Open MAIRA in a new codespace](https://codespaces.new/Surya97141/gbmMAIRA?quickstart=1)
+(needs a free GitHub account and a public repository).
+
+1. The codespace is created from `.devcontainer/devcontainer.json`: Python 3.12 and
+   `requirements-hosted.txt`. It needs a 2-core machine.
+2. The app starts by itself (`.devcontainer/start-maira.sh`, the same uvicorn flags as
+   `Dockerfile.hosted`) and opens in a new tab. If not, open the **PORTS** tab and the
+   **MAIRA (8000)** port.
+3. Paste `https://github.com/DLR-RM/rl-baselines3-zoo` and choose **Analyze
+   repository**.
+4. Stop or delete the codespace at <https://github.com/codespaces> when you are done.
+
+The port is private to the codespace owner, AI is off, and each scan still runs in its
+own resource-limited worker process. See
+[docs/DEMO_HOSTING.md](docs/DEMO_HOSTING.md#run-it-yourself-github-codespaces).
 
 ### Run the full app locally in a VM
 
@@ -68,10 +82,11 @@ VirtualBox/VMware VM was not. The guide lists exactly what was tested.
 
 ### Try it in under a minute (once the app is running)
 
-1. Open the app (<http://127.0.0.1:8000> in the VM setup above, or the
-   [Quick start](#quick-start) on any Linux machine).
+1. Open the app (in your codespace, at <http://127.0.0.1:8000> in the VM setup above,
+   or the [Quick start](#quick-start) on any Linux machine).
 2. Paste `https://github.com/DLR-RM/rl-baselines3-zoo`, a public reinforcement-learning
-   repository. A scan took 4 s with full CPU and 41 s in a container limited to 0.1 CPU.
+   repository. A scan took 4 to 6 s with full CPU and 41 s in a container limited to
+   0.1 CPU.
 3. Read the report: project type with the files behind it, reproducibility checks
    (found / not found and where it searched), gaps and next steps.
 4. Optionally add notes and choose **Download workspace**. You can restore the file later
@@ -87,41 +102,34 @@ VirtualBox/VMware VM was not. The guide lists exactly what was tested.
 * **Does not:** execute, install or import repository code, run notebooks or load
   model files. It analyzes files; it never runs them. It doesn't verify that results
   reproduce, accept private repositories or other hosts, or keep reports for you.
-* **In the planned free demo:** every feature above is enabled. AI hypotheses are off
-  (no provider or key is configured).
+* **In Codespaces:** every feature above is enabled. AI hypotheses are off (no SDK,
+  provider or key is installed or configured).
 * **In the VM setup:** all of the above. AI is off unless you configure a provider
   ([HOSTED.md](docs/HOSTED.md#environment-variables)).
 
-### $0 hosting plan, limits and data handling
+### $0 demo plan, limits and data handling
 
-Details, sources (checked 2026-12-04) and local measurements are in
+Details, sources and local measurements are in
 [docs/DEMO_HOSTING.md](docs/DEMO_HOSTING.md).
 
-* **Hosts:** GitHub Pages for the landing page and a Render free web service for the
-  full app, both on provider-supplied URLs (`*.github.io`, `*.onrender.com`).
-  Hugging Face Docker Spaces were ruled out because creating one now needs a paid
-  plan. Fly.io, Cloud Run and others need a card or billing account.
-* **Availability:** Render spins the service down after 15 idle minutes. The next
-  visit waits about a minute for Render, plus about 25 s of app start-up. Render may
-  restart free services at any time, and 750 free instance hours per month cover one
-  service.
-* **Resources:** 0.1 CPU and 512 MB. One scan runs at a time and others queue. Very
-  large repositories can hit the 150 s hard limit. Each scan still runs in its own
-  resource-limited worker process. If the host can't apply those limits, scanning is
-  disabled rather than run unisolated.
-* **Rate limits:** the host's proxy headers are undocumented, so client IPs aren't
-  trusted from them. Limits are then probably shared by all visitors: a site-wide
-  cap of 20 analyses per hour in `render.yaml`.
+* **Why no public server:** a shared server lets anyone on the internet start scans on
+  it, and free hosts lack the hardening in `docs/HOSTED.md` (read-only filesystem,
+  dropped capabilities, egress limited to GitHub). The reviewer's own codespace or VM
+  avoids both, and the owner can never be billed.
+* **Landing page:** GitHub Pages: static HTML and CSS only, no scripts, no server.
+* **Codespaces:** runs on the reviewer's own GitHub account and quota. The forwarded
+  port is private to them. Codespaces stop after a period of inactivity (30 minutes by
+  default). Up to 20 analyses per hour.
 * **Data handling** (from the code; the in-app privacy notice is a draft pending legal
   review):
-  * Reports exist only in server memory. Anyone with the random job ID can open one
-    for up to 1 hour, and all are lost on restart.
+  * Reports exist only in the app's memory, for up to 1 hour, and are lost on restart.
   * Downloaded repository files are deleted when the scan ends, including on cancel
     or timeout.
   * IP addresses are used only for in-memory rate limiting and are never stored with
-    a report. The host's logs (and its proxy's) can contain IPs; their retention is
-    set by the host.
+    a report.
   * Nothing is sent to any AI provider. No cookies, analytics or third-party scripts.
+* **Optional, not planned:** `render.yaml` still describes an always-on Render free web
+  service, should the owner ever want a shared public app. It is not deployed.
 
 ---
 
@@ -136,7 +144,7 @@ The repository contains **two separate tools**:
 | AI | Required for `--scan`: Groq, Anthropic or Gemini API key, or a local Ollama model (no key) | Optional and off by default; when the server has a key, data is sent only if the user ticks a consent box |
 | Writes files | Yes: reports, JSON summaries and generated experiment scripts (after you approve them) go into the scanned project | No; returns a JSON report shown in the browser |
 | Executes project code | No | No |
-| Status | Usable locally | Runs locally; **not deployed yet** (plan: [docs/DEMO_HOSTING.md](docs/DEMO_HOSTING.md)) |
+| Status | Usable locally | Runs locally, in a VM or in your own Codespace; no shared public server (plan: [docs/DEMO_HOSTING.md](docs/DEMO_HOSTING.md)) |
 
 > **Project status:** no public deployment exists yet, no license has been chosen
 > (see [License](#license)), and no benchmark of analysis accuracy has been run.
@@ -271,6 +279,7 @@ Without `pandas`, the two CLI tests that need it are skipped and the rest still 
 | Privacy notice claims match the code (retention, logging, no cookies) | `maira_hosted/static/index.html` | `tests/hosted/test_privacy_notice.py` |
 | VM guide matches the image, app flags and documented settings; README offers both paths | `docs/VM_SETUP.md`, `README.md` | `tests/hosted/test_vm_docs.py` |
 | Landing page links only a configured app; sample is real, labelled and escaped; demo stays on the free plan with AI off | `site/`, `render.yaml` | `tests/hosted/test_site.py` |
+| Codespaces setup runs the same app and flags as the image, private and with AI off | `.devcontainer/` | `tests/hosted/test_codespaces.py` |
 
 The hosted architecture, isolation model, environment variables and production
 requirements are in [docs/HOSTED.md](docs/HOSTED.md). The local CLI has only the NPZ
@@ -363,10 +372,11 @@ maira/                 Local CLI (packaged as `maira-ml`, command `maira`)
   reproducibility.py, auto_detect.py, memory.py, setup_wizard.py
 maira_hosted/          Hosted static analyzer (FastAPI app + static UI)
 docs/HOSTED.md         Hosted architecture, limits and deployment requirements
-docs/DEMO_HOSTING.md   $0 public demo plan (GitHub Pages + Render free), not deployed yet
+docs/DEMO_HOSTING.md   $0 demo plan (GitHub Pages + Codespaces), not published yet
 docs/VM_SETUP.md       Run the full app in a local VirtualBox/VMware VM (no prebuilt image)
 Dockerfile.hosted      Container image for the hosted analyzer (not published)
-render.yaml            Render free-plan Blueprint for the demo (applied by the owner)
+.devcontainer/         GitHub Codespaces setup: runs the hosted app for the reviewer
+render.yaml            Optional Render free-plan Blueprint (not planned, not deployed)
 site/                  Static landing page, recorded sample report, and its builder
 tests/                 pytest suite (tests/hosted, tests/cli)
 ```

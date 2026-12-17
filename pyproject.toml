@@ -20,7 +20,7 @@ dependencies = [
     "requests",
     "groq",
 ]
-# No license classifier: the repository has no LICENSE file yet.
+# Licensed under MIT (see LICENSE; setuptools includes it in the package).
 classifiers = [
     "Programming Language :: Python :: 3",
     "Operating System :: OS Independent",

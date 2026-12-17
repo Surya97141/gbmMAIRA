@@ -8,6 +8,9 @@ undocumented hyperparameters and similar reproducibility gaps. It works from the
 project already has (folders, result CSV/JSON/NPZ files, checkpoints), so the project
 doesn't need extra logging code or tracking accounts.
 
+**Live demo: <https://surya97141.github.io/gbmMAIRA/>**: landing page, recorded sample report, and a one-click
+"Run it yourself in Codespaces" button for the full app.
+
 ## Try MAIRA
 
 Three ways to evaluate MAIRA. None of them uses a shared public server: the full app
@@ -17,7 +20,7 @@ only ever runs in an environment that belongs to the reviewer.
 |---|---|---|---|
 | Choose it if | you have two minutes and want to see what MAIRA produces | you want the complete app with nothing to install | you want the complete app on your own machine, reproducibly |
 | What you get | Landing page + a **recorded** sample report | The full FastAPI app and UI in your own private codespace | The full FastAPI app and UI in a VM |
-| Status | **Not published yet** (GitHub Pages, see below) | Ready: `.devcontainer/` | Documented step by step for VirtualBox and VMware |
+| Status | **Live:** [surya97141.github.io/gbmMAIRA](https://surya97141.github.io/gbmMAIRA/) | Ready: `.devcontainer/` | Documented step by step for VirtualBox and VMware |
 | Cost | $0 | Your own GitHub Codespaces quota; the repository owner pays nothing | $0 (VirtualBox, or VMware Workstation/Fusion Pro, + Ubuntu) |
 
 Whichever you choose, MAIRA **analyzes** a repository's files. It never executes the
@@ -25,18 +28,17 @@ repository's code, installs its dependencies, runs its notebooks or loads its mo
 
 ### Quick online demo
 
-**There is no live URL yet.** The landing page is not published, and there is no hosted
-full app: by design it is not deployed to a public server (the reviewer runs it in
-Codespaces or a VM instead).
+**Landing page: <https://surya97141.github.io/gbmMAIRA/>** (GitHub Pages, published 2026-12-18).
 
-* **What exists today:** the landing page and sample walkthrough in `site/`. Build it
-  locally with `python site/build_site.py --out _site` and open `_site/index.html`. It
-  explains the project, walks through a **recorded** report for
-  `DLR-RM/rl-baselines3-zoo` (commit `d802099`, 2026-12-04) labelled as a sample, and
-  has a **Run it yourself in Codespaces** button.
-* **Next step (owner):** publish the landing page with GitHub Pages. The
-  [setup steps](docs/DEMO_HOSTING.md#setup-steps-owner-only) need the owner's account.
-  Once it is published and verified, its URL goes here.
+There is no hosted full app: by design it is not deployed to a public server. The
+landing page sends you to your own Codespace instead (or to the VM guide).
+
+* **What it has:** an overview of the project, a walkthrough of a **recorded** report
+  for `DLR-RM/rl-baselines3-zoo` (commit `d802099`, 2026-12-04) labelled as a sample,
+  the sample's workspace file to restore in the full app, and the **Run it yourself in
+  Codespaces** button.
+* **Build it locally:** `python site/build_site.py --out _site`, then open
+  `_site/index.html`. Pushes to `main` that change `site/` redeploy it.
 
 ### Run it yourself in Codespaces
 
@@ -372,7 +374,7 @@ maira/                 Local CLI (packaged as `maira-ml`, command `maira`)
   reproducibility.py, auto_detect.py, memory.py, setup_wizard.py
 maira_hosted/          Hosted static analyzer (FastAPI app + static UI)
 docs/HOSTED.md         Hosted architecture, limits and deployment requirements
-docs/DEMO_HOSTING.md   $0 demo plan (GitHub Pages + Codespaces), not published yet
+docs/DEMO_HOSTING.md   $0 demo plan (GitHub Pages + Codespaces) and setup steps
 docs/VM_SETUP.md       Run the full app in a local VirtualBox/VMware VM (no prebuilt image)
 Dockerfile.hosted      Container image for the hosted analyzer (not published)
 .devcontainer/         GitHub Codespaces setup: runs the hosted app for the reviewer

@@ -1,6 +1,6 @@
 # $0 demo: hosting plan
 
-**Status: not published.** The landing page is not on GitHub Pages yet, and there is
+**Status: landing page live at <https://surya97141.github.io/gbmMAIRA/>** (GitHub Pages, since 2026-12-18). There is
 **no shared public server** for the full app, by design. The full app runs only in an
 environment that belongs to the reviewer.
 
@@ -173,13 +173,13 @@ IPs, and that log retention is decided by the host.
 
 ## Setup steps (owner only)
 
-None of these has been done yet.
+Steps 1 and 2 were done on 2026-12-18. Step 3 has not been done yet.
 
-### 1. Make the repository public
+### 1. Make the repository public (done)
 GitHub Pages on a free account, and codespaces created by other people, both need a
 public repository. Before switching, check that the history holds no secrets.
 
-### 2. Landing page on GitHub Pages
+### 2. Landing page on GitHub Pages (done)
 1. Merge the branch into `main` (the workflow only runs from `main`).
 2. In the repository, open **Settings → Pages → Build and deployment → Source** and
    select **GitHub Actions**.
@@ -201,7 +201,7 @@ public repository. Before switching, check that the history holds no secrets.
 ### 4. Link everything
 1. Leave `app_url` in `site/config.json` as `null`: the landing page then shows the
    Codespaces button. Set it only if a shared app is ever deployed.
-2. Add the verified landing-page URL to the top of `README.md`.
+2. Add the verified landing-page URL to the top of `README.md` (done).
 3. Put the landing-page URL on your resume.
 
 ## Refreshing the sample report
